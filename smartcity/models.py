@@ -1,7 +1,7 @@
 from django.db import models
 from django.contrib.auth.models import AbstractBaseUser, BaseUserManager
 
-#共通情報コラム
+# 共通情報カラム
 class BaseAuditModel(models.Model):
     enabled = models.BooleanField(default=True)
     created = models.DateTimeField(auto_now_add=True)
@@ -13,15 +13,16 @@ class BaseAuditModel(models.Model):
     class Meta:
         abstract = True
 
-#権限により制限される機能テーブル
+# 権限により制限される機能テーブル
 class RoleFunction(BaseAuditModel):
     seq = models.AutoField(primary_key=True)
     name = models.CharField(max_length=100)
+    condition = models.JSONField(null=True, blank=True)
 
     class Meta:
         db_table = 'role_function'
 
-#権限テーブル
+# 権限テーブル
 class UserRole(BaseAuditModel):
     seq = models.AutoField(primary_key=True)
     name = models.CharField(max_length=100)
@@ -30,7 +31,7 @@ class UserRole(BaseAuditModel):
     class Meta:
         db_table = 'user_role'
 
-#組織グループ管理テーブル
+# 組織グループ管理テーブル
 class OrganizationGroup(BaseAuditModel):
     seq = models.AutoField(primary_key=True)
     name = models.CharField(max_length=100)
@@ -41,7 +42,7 @@ class OrganizationGroup(BaseAuditModel):
     class Meta:
         db_table = 'organization_group'
 
-#Django認証
+# Django認証
 class CustomUserManager(BaseUserManager):
 
     # 使用者作成
@@ -54,7 +55,7 @@ class CustomUserManager(BaseUserManager):
         user.save(using=self._db)
         return user
 
-#使用者情報テーブル
+# 使用者情報テーブル
 class User(AbstractBaseUser, BaseAuditModel):
     seq = models.AutoField(primary_key=True)
     email = models.EmailField(unique=True)
@@ -81,7 +82,7 @@ class User(AbstractBaseUser, BaseAuditModel):
     class Meta:
         db_table = 'user'
 
-#機器管理テーブル（MQTT対象)
+# 機器管理テーブル（MQTT対象）
 class MqttDevice(BaseAuditModel):
     seq = models.AutoField(primary_key=True)
     name = models.CharField(max_length=100)
@@ -94,7 +95,7 @@ class MqttDevice(BaseAuditModel):
     class Meta:
         db_table = 'mqtt_device'
 
-#機器構成センサー管理テーブル（MQTT対象)
+# 機器構成センサー管理テーブル（MQTT対象）
 class DeviceSensor(BaseAuditModel):
     seq = models.AutoField(primary_key=True)
     name = models.CharField(max_length=100)
@@ -104,7 +105,7 @@ class DeviceSensor(BaseAuditModel):
     class Meta:
         db_table = 'device_sensor'
 
-#事件警告管理テーブル
+# 事件警告管理テーブル
 class EventAlert(BaseAuditModel):
     seq = models.AutoField(primary_key=True)
     type = models.CharField(max_length=100)
@@ -116,7 +117,7 @@ class EventAlert(BaseAuditModel):
     class Meta:
         db_table = 'event_alert'
 
-#身分証OCRリクエスト画像・添付ファイル管理テーブル
+# 身分証OCRリクエスト画像・添付ファイル管理テーブル
 class IncidentEventFile(BaseAuditModel):
     seq = models.AutoField(primary_key=True)
     saved_name = models.CharField(max_length=255)
@@ -127,7 +128,7 @@ class IncidentEventFile(BaseAuditModel):
     class Meta:
         db_table = 'incident_event_file'
 
-#OCR APIのリスポンス結果記録テーブル
+# OCR APIのレスポンス結果記録テーブル
 class IdDetectionResult(models.Model):
     seq = models.AutoField(primary_key=True)
     incident_event_file_seq = models.ForeignKey(IncidentEventFile, on_delete=models.SET_NULL, null=True, blank=True, db_column='incident_event_file_seq')
@@ -143,7 +144,7 @@ class IdDetectionResult(models.Model):
     class Meta:
         db_table = 'id_detection_result'
 
-#事件管理テーブル（消防・身分証検知など統合）
+# 事件管理テーブル（消防・身分証検知など統合）
 class IncidentEvent(BaseAuditModel):
     seq = models.AutoField(primary_key=True)
     event_type = models.CharField(max_length=50, null=True, blank=True)
@@ -157,7 +158,7 @@ class IncidentEvent(BaseAuditModel):
     class Meta:
         db_table = 'incident_event'
 
-#事件ファイル関連付け中間テーブル（N-N）
+# 事件ファイル関連付け中間テーブル（N-N）
 class IncidentEventFileMap(models.Model):
     seq = models.AutoField(primary_key=True)
     incident_event_seq = models.ForeignKey(IncidentEvent, on_delete=models.CASCADE, db_column='incident_event_seq')
@@ -168,7 +169,7 @@ class IncidentEventFileMap(models.Model):
         db_table = 'incident_event_file_map'
         unique_together = ('incident_event_seq', 'incident_event_file_seq')
 
-#基本設定テーブル
+# 基本設定テーブル
 class BasicSetting(BaseAuditModel):
     seq = models.AutoField(primary_key=True)
     condition = models.JSONField(null=True, blank=True)
@@ -176,7 +177,7 @@ class BasicSetting(BaseAuditModel):
     class Meta:
         db_table = 'basic_setting'
 
-#警告履歴テーブル
+# 警告履歴テーブル
 class AlertLog(models.Model):
     seq = models.AutoField(primary_key=True)
     type = models.CharField(max_length=100)
@@ -191,7 +192,7 @@ class AlertLog(models.Model):
     class Meta:
         db_table = 'alert_log'
 
-#ログイン履歴テーブル
+# ログイン履歴テーブル
 class LoginLog(models.Model):
     seq = models.AutoField(primary_key=True)
     user_seq = models.IntegerField()
