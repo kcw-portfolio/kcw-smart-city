@@ -151,6 +151,8 @@ class IncidentEvent(BaseAuditModel):
     event_number = models.CharField(max_length=100, null=True, blank=True)
     event_title = models.CharField(max_length=255, null=True, blank=True)
     event_content = models.TextField()
+    latitude = models.FloatField(null=True, blank=True)
+    longitude = models.FloatField(null=True, blank=True)
     status = models.CharField(max_length=20, default='RECEIVED')
     id_detection_result_seq = models.ForeignKey(IdDetectionResult, on_delete=models.SET_NULL, null=True, blank=True, db_column='id_detection_result_seq')
     files = models.ManyToManyField(IncidentEventFile, through='IncidentEventFileMap', related_name='incident_events')
