@@ -197,6 +197,7 @@ class LoginLog(models.Model):
     seq = models.AutoField(primary_key=True)
     user_seq = models.IntegerField()
     login_time = models.DateTimeField(auto_now_add=True)
+    user_ip = models.CharField(max_length=45, null=True, blank=True)
     remark = models.TextField(null=True, blank=True)
 
     class Meta:

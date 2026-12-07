@@ -1,6 +1,7 @@
 from django.shortcuts import redirect
 from django.http import JsonResponse
 from django.views import View
+from django.contrib.auth import logout
 from .models import User
 
 
@@ -17,9 +18,10 @@ METHOD_ACTION_MAP = {
 
 # セッションとDB比較
 def get_active_user_and_function(request):
-    user_seq = request.session.get('user_seq')
-    if not user_seq:
+    if not request.user.is_authenticated:
         return None, '', {}, False
+
+    user_seq = request.user.pk
 
     user = User.objects.select_related('group_seq', 'role_seq__function_seq').filter(
         seq=user_seq,
@@ -27,7 +29,7 @@ def get_active_user_and_function(request):
     ).first()
 
     if not user:
-        request.session.flush()
+        logout(request)
         return None, '', {}, False
 
     role = None
