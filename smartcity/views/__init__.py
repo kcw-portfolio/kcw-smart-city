@@ -4,3 +4,11 @@ from .auth import (
 )
 
 from .dashboard import DashboardPageView
+
+from .devices import (
+    DeviceManagePageView,
+    DeviceListCreateDeleteView,
+    DeviceDetailUpdateDeleteView,
+    SensorCreateDeleteView,
+    SensorDetailUpdateDeleteView,
+)

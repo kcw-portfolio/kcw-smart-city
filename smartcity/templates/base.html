@@ -68,14 +68,16 @@
 
             <ul class="navbar-nav nav-menu flex-wrap">
                 <li class="nav-item">
-                    <a class="nav-link active" href="{% url 'smartcity:dashboard' %}">
+                    <a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}"
+                       href="{% url 'smartcity:dashboard' %}">
                         <i class="bi bi-map"></i> 管制画面
                     </a>
                 </li>
 
                 {% if perms.device.R %}
                 <li class="nav-item">
-                    <a class="nav-link" href="#devices">
+                    <a class="nav-link {% if request.resolver_match.url_name == 'device_manage' %}active{% endif %}"
+                       href="{% url 'smartcity:device_manage' %}">
                         <i class="bi bi-hdd-network"></i> 施設物
                     </a>
                 </li>
@@ -140,7 +142,7 @@
     {{ perms|json_script:"current-perms-data" }}
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="{% static 'js/common.js' %}"></script>
+    <script src="{% static 'common.js' %}"></script>
 
     {% block extra_script %}{% endblock %}
 </body>

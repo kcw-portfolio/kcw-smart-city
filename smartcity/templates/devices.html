@@ -1,0 +1,352 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}機器管理{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid p-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="mb-0">機器管理</h5>
+
+        <div>
+            {% if perms.device.C %}
+            <button type="button"
+                    class="btn btn-primary btn-sm"
+                    onclick="openDeviceModal()">
+                <i class="bi bi-plus-lg"></i> 機器登録
+            </button>
+            {% endif %}
+
+            {% if perms.device.D %}
+            <button type="button"
+                    class="btn btn-danger btn-sm"
+                    onclick="bulkDeleteDevices()">
+                選択削除
+            </button>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- 機器一覧 -->
+    <div class="bg-white border rounded table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th style="width: 40px;">
+                        {% if perms.device.D %}
+                        <input type="checkbox"
+                               class="form-check-input"
+                               onchange="toggleAllChecks(this)">
+                        {% endif %}
+                    </th>
+                    <th>機器名</th>
+                    <th>種別</th>
+                    <th>機器コード</th>
+                    <th>座標</th>
+                    <th>センサー</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in devices %}
+                <tr>
+                    <td>
+                        {% if perms.device.D %}
+                        <input type="checkbox"
+                               class="form-check-input device-check"
+                               value="{{ item.device.seq }}">
+                        {% endif %}
+                    </td>
+
+                    <td>{{ item.device.name }}</td>
+
+                    <td>
+                        {{ item.device.device_type|default:"-" }}
+                    </td>
+
+                    <td>
+                        {{ item.device.device_code|default:"-" }}
+                    </td>
+
+                    <td class="small">
+                        {{ item.device.latitude|floatformat:6 }}
+                        <br>
+                        {{ item.device.longitude|floatformat:6 }}
+                    </td>
+
+                    <td>
+                        {% for sensor in item.sensors %}
+                        <div class="d-flex align-items-center gap-2 mb-1">
+                            <span class="small">
+                                {{ sensor.name }}
+                            </span>
+
+                            {% if perms.device.D %}
+                            <button type="button"
+                                    class="btn btn-sm text-danger p-0"
+                                    onclick="deleteSensor({{ sensor.seq }})">
+                                <i class="bi bi-x-lg"></i>
+                            </button>
+                            {% endif %}
+                        </div>
+                        {% empty %}
+                        <span class="text-secondary small">
+                            未登録
+                        </span>
+                        {% endfor %}
+
+                        {% if perms.device.C %}
+                        <button type="button"
+                                class="btn btn-outline-secondary btn-sm mt-1"
+                                data-seq="{{ item.device.seq }}"
+                                data-name="{{ item.device.name }}"
+                                onclick="openSensorModal(
+                                    this.dataset.seq,
+                                    this.dataset.name
+                                )">
+                            <i class="bi bi-plus"></i> センサー
+                        </button>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if perms.device.U %}
+                        <button type="button"
+                                class="btn btn-outline-primary btn-sm"
+                                onclick="openDeviceModal({{ item.device.seq }})">
+                            修正
+                        </button>
+                        {% endif %}
+
+                        {% if perms.device.D %}
+                        <button type="button"
+                                class="btn btn-outline-danger btn-sm"
+                                onclick="deleteSingleDevice({{ item.device.seq }})">
+                            削除
+                        </button>
+                        {% endif %}
+                    </td>
+                </tr>
+
+                {% empty %}
+                <tr>
+                    <td colspan="7"
+                        class="text-center text-secondary py-4">
+                        登録された機器がありません。
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+<!-- 機器登録・修正 -->
+{% if perms.device.C or perms.device.U %}
+<div class="modal fade"
+     id="deviceModal"
+     tabindex="-1">
+
+    <div class="modal-dialog">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title" id="deviceModalTitle">
+                    機器登録
+                </h5>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal">
+                </button>
+            </div>
+
+            <div class="modal-body">
+                <form id="deviceForm">
+
+                    <input type="hidden" id="devSeq">
+
+                    <div class="mb-3">
+                        <label for="devName" class="form-label">
+                            機器名 *
+                        </label>
+
+                        <input type="text"
+                               id="devName"
+                               class="form-control"
+                               maxlength="100"
+                               required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="devType" class="form-label">
+                            機器種別
+                        </label>
+
+                        <select id="devType" class="form-select">
+                            <option value="">選択してください</option>
+
+                            {% if perms.view_all_devices or 'CCTV' in perms.allowed_device_types %}
+                            <option value="CCTV">CCTV</option>
+                            {% endif %}
+
+                            {% if perms.view_all_devices or 'SENSOR' in perms.allowed_device_types %}
+                            <option value="SENSOR">センサー</option>
+                            {% endif %}
+
+                            {% if perms.view_all_devices or 'EMERGENCY_BELL' in perms.allowed_device_types %}
+                            <option value="EMERGENCY_BELL">
+                                非常ベル
+                            </option>
+                            {% endif %}
+
+                            {% if perms.view_all_devices or 'PATROL' in perms.allowed_device_types %}
+                            <option value="PATROL">巡回</option>
+                            {% endif %}
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="devCode" class="form-label">
+                            機器コード
+                        </label>
+
+                        <input type="text"
+                               id="devCode"
+                               class="form-control"
+                               maxlength="100">
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col">
+                            <label for="devLat" class="form-label">
+                                緯度 *
+                            </label>
+
+                            <input type="number"
+                                   id="devLat"
+                                   class="form-control"
+                                   step="any"
+                                   min="-90"
+                                   max="90"
+                                   required>
+                        </div>
+
+                        <div class="col">
+                            <label for="devLng" class="form-label">
+                                経度 *
+                            </label>
+
+                            <input type="number"
+                                   id="devLng"
+                                   class="form-control"
+                                   step="any"
+                                   min="-180"
+                                   max="180"
+                                   required>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="devUrl" class="form-label">
+                            URL
+                        </label>
+
+                        <input type="text"
+                               id="devUrl"
+                               class="form-control">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="devRemark" class="form-label">
+                            備考
+                        </label>
+
+                        <textarea id="devRemark"
+                                  class="form-control"
+                                  rows="3"></textarea>
+                    </div>
+
+                </form>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button"
+                        class="btn btn-primary"
+                        onclick="saveDevice()">
+                    保存
+                </button>
+
+                <button type="button"
+                        class="btn btn-secondary"
+                        data-bs-dismiss="modal">
+                    キャンセル
+                </button>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- センサー登録 -->
+{% if perms.device.C %}
+<div class="modal fade"
+     id="sensorModal"
+     tabindex="-1">
+
+    <div class="modal-dialog">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title" id="sensorModalTitle">
+                    センサー登録
+                </h5>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal">
+                </button>
+            </div>
+
+            <div class="modal-body">
+                <input type="hidden" id="sensorDeviceSeq">
+
+                <label for="sensorName" class="form-label">
+                    センサー名 *
+                </label>
+
+                <input type="text"
+                       id="sensorName"
+                       class="form-control"
+                       maxlength="100">
+            </div>
+
+            <div class="modal-footer">
+                <button type="button"
+                        class="btn btn-primary"
+                        onclick="saveSensor()">
+                    保存
+                </button>
+
+                <button type="button"
+                        class="btn btn-secondary"
+                        data-bs-dismiss="modal">
+                    キャンセル
+                </button>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block extra_script %}
+<script src="{% static 'devices.js' %}"></script>
+{% endblock %}
