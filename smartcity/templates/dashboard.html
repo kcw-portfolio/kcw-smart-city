@@ -1,0 +1,239 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}管制画面 - KCW-SMART-CITY{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+
+<style>
+    #map {
+        width: 100%;
+        height: 100%;
+        z-index: 1;
+    }
+
+    /* 検索バー */
+    .floating-search-bar {
+        position: absolute;
+        top: 15px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 80%;
+        max-width: 900px;
+        z-index: 1000;
+    }
+
+    .floating-search-bar input {
+        height: 40px;
+        border: 1px solid #aaa;
+        border-radius: 4px;
+        font-size: 14px;
+    }
+
+    /* 管制レイヤー */
+    .floating-layer-panel {
+        position: absolute;
+        top: 75px;
+        right: 20px;
+        width: 210px;
+        background-color: #fff;
+        border: 1px solid #aaa;
+        padding: 12px;
+        z-index: 1000;
+    }
+
+    /* 事件登録ボタン */
+    .floating-event-btn {
+        position: absolute;
+        bottom: 90px;
+        right: 20px;
+        z-index: 1000;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="w-100 h-100 position-relative">
+
+    <div id="map"></div>
+
+    <!-- 検索バー -->
+    <div class="floating-search-bar">
+        <input type="text"
+               id="mapSearchInput"
+               class="form-control"
+               placeholder="施設名・事件名を入力 (Enterで検索)">
+    </div>
+
+    <!-- 管制レイヤー設定 -->
+    <div class="floating-layer-panel">
+        <div class="small fw-bold border-bottom mb-2 pb-1">
+            管制レイヤー設定
+        </div>
+
+        {% if perms.device.R %}
+        <div class="form-check mb-2">
+            <input class="form-check-input"
+                   type="checkbox"
+                   id="layerDevice"
+                   checked
+                   onchange="toggleLayer('device')">
+
+            <label class="form-check-label small" for="layerDevice">
+                <i class="bi bi-camera-video-fill text-primary"></i>
+                CCTV・センサー
+            </label>
+        </div>
+        {% endif %}
+
+        {% if perms.event.R %}
+        <div class="form-check">
+            <input class="form-check-input"
+                   type="checkbox"
+                   id="layerEvent"
+                   checked
+                   onchange="toggleLayer('event')">
+
+            <label class="form-check-label small" for="layerEvent">
+                <i class="bi bi-exclamation-circle-fill text-danger"></i>
+                進行中の事件
+            </label>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- 事件登録ボタン -->
+    {% if perms.event.C %}
+    <button type="button"
+            class="btn btn-danger floating-event-btn"
+            onclick="openEventModal()">
+        <i class="bi bi-megaphone"></i> 事件登録
+    </button>
+    {% endif %}
+
+</div>
+
+<!-- 事件登録モーダル -->
+{% if perms.event.C %}
+<div class="modal fade" id="eventCreateModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title">事件登録</h5>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"
+                        aria-label="Close">
+                </button>
+            </div>
+
+            <div class="modal-body">
+                <form id="eventCreateForm">
+
+                    <div class="mb-3">
+                        <label for="evLat" class="form-label">緯度 *</label>
+
+                        <input type="number"
+                               step="any"
+                               min="-90"
+                               max="90"
+                               class="form-control"
+                               id="evLat"
+                               required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="evLng" class="form-label">経度 *</label>
+
+                        <input type="number"
+                               step="any"
+                               min="-180"
+                               max="180"
+                               class="form-control"
+                               id="evLng"
+                               required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="evType" class="form-label">事件種別 *</label>
+
+                        <select class="form-select" id="evType">
+                            <option value="PATROL">職務質問・不審者</option>
+                            <option value="FIRE">火災・救急通報</option>
+                            <option value="TRAFFIC">交通・施設異常</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="evTitle" class="form-label">件名 *</label>
+
+                        <input type="text"
+                               class="form-control"
+                               id="evTitle"
+                               required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="evContent" class="form-label">内容 *</label>
+
+                        <textarea class="form-control"
+                                  id="evContent"
+                                  rows="3"
+                                  required></textarea>
+                    </div>
+
+                    {% if perms.can_use_ocr %}
+                    <div class="mb-3">
+                        <label for="evIdCardFile" class="form-label">
+                            身分証OCRスキャン（任意）
+                        </label>
+
+                        <input type="file"
+                               class="form-control"
+                               id="evIdCardFile"
+                               accept="image/*">
+                    </div>
+                    {% endif %}
+
+                </form>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button"
+                        class="btn btn-primary"
+                        onclick="submitEventForm()">
+                    提出
+                </button>
+
+                <button type="button"
+                        class="btn btn-secondary"
+                        data-bs-dismiss="modal">
+                    キャンセル
+                </button>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block extra_script %}
+
+{{ devices_json|json_script:"devices-data" }}
+{{ events_json|json_script:"events-data" }}
+
+<!-- APIキーがいらない地図提供ライブラリー -->
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script src="{% static 'js/dashboard/map_init.js' %}"></script>
+<script src="{% static 'js/dashboard/map_layers.js' %}"></script>
+<script src="{% static 'js/dashboard/map_search.js' %}"></script>
+<script src="{% static 'js/dashboard/event_form.js' %}"></script>
+
+{% endblock %}

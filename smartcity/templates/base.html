@@ -1,0 +1,147 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}SmartCity 統合管制システム{% endblock %}</title>
+
+    <!-- ブートストラップ５ -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <style>
+        body {
+            font-family: "Meiryo", sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+
+        .top-navbar {
+            background-color: #fff;
+            border-bottom: 1px solid #ccc;
+            min-height: 56px;
+            padding: 8px 20px;
+        }
+
+        .brand-logo {
+            font-size: 18px;
+            font-weight: bold;
+            color: #0277bd;
+            text-decoration: none;
+        }
+
+        .nav-menu .nav-link {
+            color: #555;
+            font-size: 14px;
+            padding: 8px 12px;
+        }
+
+        .nav-menu .nav-link:hover,
+        .nav-menu .nav-link.active {
+            color: #0277bd;
+        }
+
+        main {
+            height: calc(100vh - 56px);
+            position: relative;
+        }
+
+        .logout-btn {
+            border: none;
+            background: none;
+            color: #333;
+            font-size: 14px;
+        }
+    </style>
+
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+    <nav class="navbar navbar-expand top-navbar">
+        <div class="d-flex align-items-center gap-3 flex-wrap">
+            <a href="{% url 'smartcity:dashboard' %}" class="brand-logo">
+                KCW-SMART-CITY
+            </a>
+
+            <ul class="navbar-nav nav-menu flex-wrap">
+                <li class="nav-item">
+                    <a class="nav-link active" href="{% url 'smartcity:dashboard' %}">
+                        <i class="bi bi-map"></i> 管制画面
+                    </a>
+                </li>
+
+                {% if perms.device.R %}
+                <li class="nav-item">
+                    <a class="nav-link" href="#devices">
+                        <i class="bi bi-hdd-network"></i> 施設物
+                    </a>
+                </li>
+                {% endif %}
+
+                {% if perms.event.R %}
+                <li class="nav-item">
+                    <a class="nav-link" href="#events">
+                        <i class="bi bi-exclamation-triangle"></i> イベント
+                    </a>
+                </li>
+                {% endif %}
+
+                {% if perms.alert.R %}
+                <li class="nav-item">
+                    <a class="nav-link" href="#alerts">
+                        <i class="bi bi-bell"></i> アラート
+                    </a>
+                </li>
+                {% endif %}
+
+                {% if perms.user.R %}
+                <li class="nav-item">
+                    <a class="nav-link" href="#users">
+                        <i class="bi bi-people"></i> ユーザー
+                    </a>
+                </li>
+                {% endif %}
+
+                {% if perms.setting.R %}
+                <li class="nav-item">
+                    <a class="nav-link" href="#settings">
+                        <i class="bi bi-gear"></i> 環境設定
+                    </a>
+                </li>
+                {% endif %}
+            </ul>
+        </div>
+
+        <div class="d-flex align-items-center gap-3 ms-auto small">
+            <span class="text-secondary">
+                <i class="bi bi-person-circle"></i>
+                {% if current_user.group %}
+                    [{{ current_user.group }}]
+                {% endif %}
+                {{ current_user.name }}
+            </span>
+
+            <form method="post" action="{% url 'smartcity:logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="logout-btn">
+                    <i class="bi bi-box-arrow-right"></i> ログアウト
+                </button>
+            </form>
+        </div>
+    </nav>
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    {{ perms|json_script:"current-perms-data" }}
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{% static 'js/common.js' %}"></script>
+
+    {% block extra_script %}{% endblock %}
+</body>
+</html>
