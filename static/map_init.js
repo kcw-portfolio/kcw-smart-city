@@ -8,6 +8,9 @@ const eventsData = JSON.parse(
 );
 
 
+const mapSetting = JSON.parse(document.getElementById('map-setting-data').textContent);
+
+
 // 初期中心緯度・経度
 let defaultLat = 35.681236;
 let defaultLng = 139.767125;
@@ -22,12 +25,44 @@ if (devicesData.length > 0) {
 }
 
 
+let defaultZoom = Number(mapSetting.default_zoom);
+
+if (!Number.isInteger(defaultZoom) || defaultZoom < 1 || defaultZoom > 19) {
+    defaultZoom = 15;
+}
+
+const hasCoords = typeof mapSetting.default_lat === 'number' &&
+    typeof mapSetting.default_lng === 'number' &&
+    Math.abs(mapSetting.default_lat) <= 90 &&
+    Math.abs(mapSetting.default_lng) <= 180;
+
+if (hasCoords) {
+    defaultLat = mapSetting.default_lat;
+    defaultLng = mapSetting.default_lng;
+}
+
+
 // 地図初期化
 const map = L.map('map', {
     zoomControl: false
 });
 
-map.setView([defaultLat, defaultLng], 15);
+map.setView([defaultLat, defaultLng], defaultZoom);
+
+// 現在位置
+if (!hasCoords && mapSetting.default_lat === null &&
+    mapSetting.default_lng === null && navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(function(position) {
+        map.setView([
+            position.coords.latitude,
+            position.coords.longitude
+        ], defaultZoom);
+    }, function() {
+        //初期位置を維持
+    }, {
+        timeout: 5000
+    });
+}
 
 L.control.zoom({
     position: 'bottomright'

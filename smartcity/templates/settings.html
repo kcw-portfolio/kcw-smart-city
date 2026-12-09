@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% load static %}
+
+
+{% block title %}環境設定 - KCW-SMART-CITY{% endblock %}
+
+{% block extra_head %}
+<style>
+    body { overflow-y: auto; }
+    main { height: auto; min-height: calc(100vh - 56px); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4" style="max-width: 720px;">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="fw-bold text-dark mb-0">
+            <i class="bi bi-gear text-primary me-2"></i>環境設定
+        </h4>
+        {% if setting %}
+        <span class="text-muted small">最終更新: {{ setting.updated|date:"Y-m-d H:i"|default:"-" }}</span>
+        {% endif %}
+    </div>
+
+    <div class="card border-0 ">
+        <div class="card-body p-4">
+            <div class="mb-3">
+                <label class="form-label small text-muted mb-1">表示名</label>
+                <input type="text" class="form-control" id="setSystemName" maxlength="100" value="{{ cond.system_name|default:'KCW-SMART-CITY' }}">
+            </div>
+
+            <div class="mb-3">
+                <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" id="useCurrentLocation"
+                        {% if not cond.default_lat and cond.default_lat != 0 %}checked{% endif %}
+                        onchange="toggleCoordInputs()">
+                    <label class="form-check-label small fw-semibold text-dark" for="useCurrentLocation">
+                        現在位置を使用する
+                    </label>
+                </div>
+            </div>
+
+            <div class="row g-3 mb-3">
+                <div class="col-md-5">
+                    <label class="form-label small text-muted mb-0">基本マップ中心の緯度</label>
+                    <input type="number" step="any" class="form-control modal-underline-input" id="defaultLat"
+                        value="{{ cond.default_lat|default_if_none:'' }}" placeholder="例: 35.681236"
+                        {% if not cond.default_lat and cond.default_lat != 0 %}disabled{% endif %}>
+                </div>
+                <div class="col-md-5">
+                    <label class="form-label small text-muted mb-0">基本マップ中心の経度</label>
+                    <input type="number" step="any" class="form-control modal-underline-input" id="defaultLng"
+                        value="{{ cond.default_lng|default_if_none:'' }}" placeholder="例: 139.767125"
+                        {% if not cond.default_lat and cond.default_lat != 0 %}disabled{% endif %}>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small text-muted mb-0">ズーム *</label>
+                    <input type="number" class="form-control modal-underline-input" id="defaultZoom" min="1" max="19"
+                        value="{{ cond.default_zoom|default:15 }}" required>
+                </div>
+            </div>
+
+
+            <div class="mb-4">
+                <label class="form-label small text-muted mb-1">管理メモ・備考</label>
+                <input type="text" class="form-control" id="setRemark" value="{{ setting.remark|default:'' }}" placeholder="設定変更の理由やメモ">
+            </div>
+
+            {% if perms.setting.U %}
+            <div class="d-flex justify-content-end">
+                <button type="button" class="btn btn-primary px-4" onclick="saveBasicSetting()">
+                    <i class="bi bi-check-lg me-1"></i>設定を保存
+                </button>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_script %}
+<script src="{% static 'settings.js' %}"></script>
+{% endblock %}

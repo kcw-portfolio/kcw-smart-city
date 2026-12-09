@@ -28,3 +28,5 @@ from .roles import (
     FunctionListCreateDeleteView,
     FunctionDetailUpdateDeleteView,
 )
+
+from .settings import SettingManagePageView, SettingUpdateView

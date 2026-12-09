@@ -63,7 +63,7 @@
     <nav class="navbar navbar-expand top-navbar">
         <div class="d-flex align-items-center gap-3 flex-wrap">
             <a href="{% url 'smartcity:dashboard' %}" class="brand-logo">
-                KCW-SMART-CITY
+                {{ system_name }}
             </a>
 
             <ul class="navbar-nav nav-menu flex-wrap">
@@ -117,7 +117,7 @@
 
                 {% if perms.setting.R %}
                 <li class="nav-item">
-                    <a class="nav-link" href="#settings">
+                    <a class="nav-link" href="{% url 'smartcity:setting_manage' %}">
                         <i class="bi bi-gear"></i> 環境設定
                     </a>
                 </li>

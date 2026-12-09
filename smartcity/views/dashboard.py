@@ -1,7 +1,7 @@
 import json
 
 from django.shortcuts import render
-from ..models import MqttDevice, DeviceSensor, IncidentEvent, AlertLog
+from ..models import MqttDevice, DeviceSensor, IncidentEvent, AlertLog, BasicSetting
 from ..permissions import DynamicPermissionMixin
 
 
@@ -14,7 +14,14 @@ class DashboardPageView(DynamicPermissionMixin):
         active_events_data, recent_events = self.get_events_data()
         recent_alerts = self.get_recent_alerts()
 
+        setting = BasicSetting.objects.filter(enabled=True).order_by('-seq').first()
+        setting_condition = setting.condition if setting else {}
+
+        if not isinstance(setting_condition, dict):
+            setting_condition = {}
+
         context = {
+            'map_setting': setting_condition,
             'devices_json': json.dumps(devices_data, ensure_ascii=False),
             'events_json': json.dumps(active_events_data, ensure_ascii=False),
             'recent_alerts': recent_alerts,

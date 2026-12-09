@@ -32,4 +32,8 @@ urlpatterns = [
     path('api/role/<int:seq>', views.RoleDetailUpdateDeleteView.as_view(), name='api_role_detail'),
     path('api/function', views.FunctionListCreateDeleteView.as_view(), name='api_function_list'),
     path('api/function/<int:seq>', views.FunctionDetailUpdateDeleteView.as_view(), name='api_function_detail'),
+    
+    # 環境設定
+    path('settings/', views.SettingManagePageView.as_view(), name='setting_manage'),
+    path('api/setting', views.SettingUpdateView.as_view(), name='api_setting'),
 ]

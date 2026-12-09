@@ -1,4 +1,5 @@
 import json
+from .models import BasicSetting
 from .permissions import get_active_user_and_function
 
 
@@ -44,7 +45,14 @@ def auth_permissions(request):
         for action in ['C', 'R', 'U', 'D']:
             perms[resource][action] = has_action(resource, action)
 
+    setting = BasicSetting.objects.filter(enabled=True).order_by('-seq').first()
+    setting_condition = setting.condition if setting else {}
+
+    if not isinstance(setting_condition, dict):
+        setting_condition = {}
+
     return {
+        'system_name': setting_condition.get('system_name') or 'KCW-SMART-CITY',
         'current_user': {
             'is_authenticated': True,
             'seq': user.seq,
