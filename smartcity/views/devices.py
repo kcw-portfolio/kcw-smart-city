@@ -80,8 +80,8 @@ def check_device_data(body, seq=None):
     if len(device_code) > 100:
         raise ValueError('機器コードが長すぎます。')
 
-    if len(device_type) > 50:
-        raise ValueError('機器種別が長すぎます。')
+    if device_type not in ['CCTV', 'SENSOR', 'EMERGENCY_BELL']:
+        raise ValueError('機器種別が正しくありません。')
 
     devices = MqttDevice.objects.filter(
         name=name,

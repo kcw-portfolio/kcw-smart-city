@@ -20,4 +20,16 @@ urlpatterns = [
     # センサー管理
     path('api/sensor', views.SensorCreateDeleteView.as_view(), name='api_sensor_list'),
     path('api/sensor/<int:seq>', views.SensorDetailUpdateDeleteView.as_view(), name='api_sensor_detail'),
+
+    # ユーザー・権限管理
+    path('users/', views.UserManagePageView.as_view(), name='user_manage'),
+    path('api/user', views.UserListCreateDeleteView.as_view(), name='api_user_list'),
+    path('api/user/<int:seq>', views.UserDetailUpdateDeleteView.as_view(), name='api_user_detail'),
+    path('api/group', views.GroupListCreateDeleteView.as_view(), name='api_group_list'),
+    path('api/group/<int:seq>', views.GroupDetailUpdateDeleteView.as_view(), name='api_group_detail'),
+    path('roles/', views.RoleManagePageView.as_view(), name='role_manage'),
+    path('api/role', views.RoleListCreateDeleteView.as_view(), name='api_role_list'),
+    path('api/role/<int:seq>', views.RoleDetailUpdateDeleteView.as_view(), name='api_role_detail'),
+    path('api/function', views.FunctionListCreateDeleteView.as_view(), name='api_function_list'),
+    path('api/function/<int:seq>', views.FunctionDetailUpdateDeleteView.as_view(), name='api_function_detail'),
 ]

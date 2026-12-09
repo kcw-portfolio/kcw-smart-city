@@ -1,0 +1,311 @@
+{% extends 'base.html' %}
+{% load static %}
+
+
+
+{% block title %}権限及び役割管理 - KCW-SMART-CITY{% endblock %}
+
+{% block extra_head %}
+<style>
+    body { overflow-y: auto; }
+    main { height: auto; min-height: calc(100vh - 56px); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="fw-bold text-dark mb-0">
+            <i class="bi bi-shield-lock text-primary me-2"></i>権限及び役割管理
+        </h4>
+    </div>
+
+    <ul class="nav nav-tabs mb-3" role="tablist">
+        <li class="nav-item">
+            <button class="nav-link active fw-bold" data-bs-toggle="tab" data-bs-target="#pane-roles" type="button">
+                役割管理
+            </button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link fw-bold" data-bs-toggle="tab" data-bs-target="#pane-functions" type="button">
+                権限設定
+            </button>
+        </li>
+    </ul>
+
+    <div class="tab-content">
+        <!-- 役割管理 -->
+        <div class="tab-pane fade show active" id="pane-roles">
+            <div class="d-flex justify-content-end mb-3">
+                {% if perms.is_admin %}
+                <button type="button" class="btn btn-primary btn-sm" onclick="openRoleModal()">
+                    <i class="bi bi-plus-lg me-1"></i>役割登録
+                </button>
+                {% endif %}
+            </div>
+
+            <div class="card border-0 ">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light small text-secondary">
+                            <tr>
+                                <th>役割名</th>
+                                <th>権限</th>
+                                <th>備考</th>
+                                <th class="text-center" style="width: 130px;">操作</th>
+                            </tr>
+                        </thead>
+                        <tbody class="small">
+                            {% for role in roles %}
+                            <tr>
+                                <td class="fw-bold text-dark">{{ role.name }}</td>
+                                <td>
+                                    {% if role.function_seq %}
+                                    <span class="badge bg-info text-dark">{{ role.function_seq.name }}</span>
+                                    {% else %}
+                                    <span class="text-muted">未割当</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-muted">{{ role.remark|default:"-" }}</td>
+                                <td class="text-center">
+                                    {% if perms.is_admin %}
+                                    <button type="button" class="btn btn-outline-primary btn-sm" data-seq="{{ role.seq }}" onclick="openRoleModal(this.dataset.seq)">修正</button>
+                                    {% endif %}
+                                    {% if perms.is_admin %}
+                                    <button type="button" class="btn btn-outline-danger btn-sm" data-seq="{{ role.seq }}" onclick="deleteRole(this.dataset.seq)">削除</button>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="4" class="text-center text-muted py-5">登録された役割がありません。</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- 権限設定 -->
+        <div class="tab-pane fade" id="pane-functions">
+            <div class="d-flex justify-content-end mb-3">
+                {% if perms.is_admin %}
+                <button type="button" class="btn btn-primary btn-sm" onclick="openFuncModal()">
+                    <i class="bi bi-plus-lg me-1"></i>権限作成
+                </button>
+                {% endif %}
+            </div>
+
+            <div class="card border-0 ">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light small text-secondary text-nowrap">
+                            <tr>
+                                <th>権限名</th>
+                                <th>表示可能機器</th>
+                                <th>メニュー別権限</th>
+                                <th class="text-center" style="width: 130px;">操作</th>
+                            </tr>
+                        </thead>
+                        <tbody class="small">
+                            {% for role_function in functions %}
+                            <tr>
+                                <td class="fw-bold text-dark text-nowrap">{{ role_function.name }}</td>
+                                <td class="text-nowrap">
+                                    {% if role_function.condition.view_all_devices %}
+                                    <span class="badge bg-success">全ての機器表示</span>
+                                    {% elif role_function.condition.allowed_device_types %}
+                                        {% for device_type in role_function.condition.allowed_device_types %}
+                                        <span class="badge bg-info text-dark me-1">{{ device_type }}</span>
+                                        {% endfor %}
+                                    {% else %}
+                                    <span class="badge bg-light text-secondary border">なし</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="d-flex flex-wrap gap-1">
+                                        {% if role_function.condition.permissions.device %}
+                                        <span class="badge bg-light text-dark border">機器: {{ role_function.condition.permissions.device|join:"·" }}</span>
+                                        {% endif %}
+                                        {% if role_function.condition.permissions.event %}
+                                        <span class="badge bg-light text-dark border">イベント: {{ role_function.condition.permissions.event|join:"·" }}</span>
+                                        {% endif %}
+                                        {% if role_function.condition.permissions.alert %}
+                                        <span class="badge bg-light text-dark border">アラート: {{ role_function.condition.permissions.alert|join:"·" }}</span>
+                                        {% endif %}
+                                        {% if role_function.condition.permissions.user %}
+                                        <span class="badge bg-light text-dark border">ユーザー・権限: {{ role_function.condition.permissions.user|join:"·" }}</span>
+                                        {% endif %}
+                                        {% if role_function.condition.permissions.setting %}
+                                        <span class="badge bg-light text-dark border">環境設定: {{ role_function.condition.permissions.setting|join:"·" }}</span>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                                <td class="text-center text-nowrap">
+                                    {% if perms.is_admin %}
+                                    <button type="button" class="btn btn-outline-primary btn-sm" data-seq="{{ role_function.seq }}" onclick="openFuncModal(this.dataset.seq)">修正</button>
+                                    {% endif %}
+                                    {% if perms.is_admin %}
+                                    <button type="button" class="btn btn-outline-danger btn-sm" data-seq="{{ role_function.seq }}" onclick="deleteFunc(this.dataset.seq)">削除</button>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="4" class="text-center text-muted py-5">登録された権限がありません。</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 役割登録・修正モーダル -->
+<div class="modal fade" id="roleModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header border-0 pb-0 pt-4 px-4">
+                <h5 class="modal-title fw-bold text-primary" id="roleModalTitle">役割登録</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body px-4 pt-3">
+                <input type="hidden" id="roleSeq">
+                <div class="mb-3">
+                    <label class="form-label small text-muted mb-0">役割名 *</label>
+                    <input type="text" class="form-control modal-underline-input" id="roleName" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small text-muted mb-0">割当権限</label>
+                    <select class="form-select modal-underline-input" id="roleFuncSeq">
+                        <option value="">選択してください</option>
+                        {% for role_function in functions %}
+                        <option value="{{ role_function.seq }}">{{ role_function.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label small text-muted mb-0">備考</label>
+                    <input type="text" class="form-control modal-underline-input" id="roleRemark">
+                </div>
+            </div>
+            <div class="modal-footer border-0 px-4 pb-4">
+                <button type="button" class="btn btn-primary px-4" onclick="saveRole()">提出</button>
+                <button type="button" class="btn btn-outline-secondary px-4" data-bs-dismiss="modal">キャンセル</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 権限作成・修正モーダル -->
+<div class="modal fade" id="funcModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header border-0 pb-0 pt-4 px-4">
+                <h5 class="modal-title fw-bold text-primary" id="funcModalTitle">権限作成</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body px-4 pt-3">
+                <input type="hidden" id="funcSeq">
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label small text-muted mb-0">権限名 *</label>
+                        <input type="text" class="form-control modal-underline-input" id="funcName" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small text-muted mb-0">備考</label>
+                        <input type="text" class="form-control modal-underline-input" id="funcRemark">
+                    </div>
+                </div>
+
+                <!--マップ表示対象-->
+                <div class="mb-3 p-3 bg-light rounded border">
+                    <div class="small fw-bold text-dark mb-2">マップ表示対象（機器種別）</div>
+                    <div class="d-flex flex-wrap gap-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="chkViewAll">
+                            <label class="form-check-label small fw-semibold text-primary" for="chkViewAll">全機器マーカー表示</label>
+                        </div>
+                        {% for device_type in device_types %}
+                        <div class="form-check">
+                            <input class="form-check-input dev-type-chk" type="checkbox" value="{{ device_type }}" id="chkDev_{{ forloop.counter }}">
+                            <label class="form-check-label small" for="chkDev_{{ forloop.counter }}">{% if device_type == "EMERGENCY_BELL" %}非常通報装置{% else %}{{ device_type }}{% endif %}</label>
+                        </div>
+                        {% empty %}
+                        <span class="text-muted small">※ 登録された機器種別がありません</span>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="form-check mb-3">
+                    <input class="form-check-input" type="checkbox" id="chkOcr">
+                    <label class="form-check-label" for="chkOcr">身分証OCR</label>
+                </div>
+
+
+                <!-- メニュー別操作権限 -->
+                <div class="small fw-bold text-dark mb-2">メニュー別操作権限</div>
+                <table class="table table-bordered table-sm align-middle text-center small mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="text-start ps-3">対象メニュー</th>
+                            <th>照会 (R)</th>
+                            <th>登録 (C)</th>
+                            <th>修正 (U)</th>
+                            <th>削除 (D)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="text-start ps-3 fw-medium">機器</td>
+                            <td><input type="checkbox" class="form-check-input perm-chk" data-res="device" value="R"></td>
+                            <td><input type="checkbox" class="form-check-input perm-chk" data-res="device" value="C"></td>
+                            <td><input type="checkbox" class="form-check-input perm-chk" data-res="device" value="U"></td>
+                            <td><input type="checkbox" class="form-check-input perm-chk" data-res="device" value="D"></td>
+                        </tr>
+                        <tr>
+                            <td class="text-start ps-3 fw-medium">イベント</td>
+                            <td><input type="checkbox" class="form-check-input perm-chk" data-res="event" value="R"></td>
+                            <td><input type="checkbox" class="form-check-input perm-chk" data-res="event" value="C"></td>
+                            <td><input type="checkbox" class="form-check-input perm-chk" data-res="event" value="U"></td>
+                            <td><input type="checkbox" class="form-check-input perm-chk" data-res="event" value="D"></td>
+                        </tr>
+                        <tr>
+                            <td class="text-start ps-3 fw-medium">アラート</td>
+                            <td><input type="checkbox" class="form-check-input perm-chk" data-res="alert" value="R"></td>
+                            <td><input type="checkbox" class="form-check-input perm-chk" data-res="alert" value="C"></td>
+                            <td><input type="checkbox" class="form-check-input perm-chk" data-res="alert" value="U"></td>
+                            <td><input type="checkbox" class="form-check-input perm-chk" data-res="alert" value="D"></td>
+                        </tr>
+                        <tr>
+                            <td class="text-start ps-3 fw-medium">ユーザー・権限</td>
+                            <td><input type="checkbox" class="form-check-input perm-chk" data-res="user" value="R"></td>
+                            <td><input type="checkbox" class="form-check-input perm-chk" data-res="user" value="C"></td>
+                            <td><input type="checkbox" class="form-check-input perm-chk" data-res="user" value="U"></td>
+                            <td><input type="checkbox" class="form-check-input perm-chk" data-res="user" value="D"></td>
+                        </tr>
+                        <tr>
+                            <td class="text-start ps-3 fw-medium">環境設定</td>
+                            <td><input type="checkbox" class="form-check-input perm-chk" data-res="setting" value="R"></td>
+                            <td><input type="checkbox" class="form-check-input perm-chk" data-res="setting" value="C"></td>
+                            <td><input type="checkbox" class="form-check-input perm-chk" data-res="setting" value="U"></td>
+                            <td><input type="checkbox" class="form-check-input perm-chk" data-res="setting" value="D"></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="modal-footer border-0 px-4 pb-4">
+                <button type="button" class="btn btn-primary px-4" onclick="saveFunc()">提出</button>
+                <button type="button" class="btn btn-outline-secondary px-4" data-bs-dismiss="modal">キャンセル</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_script %}
+<script src="{% static 'roles.js' %}"></script>
+{% endblock %}

@@ -12,3 +12,19 @@ from .devices import (
     SensorCreateDeleteView,
     SensorDetailUpdateDeleteView,
 )
+
+from .users import (
+    UserManagePageView,
+    UserListCreateDeleteView,
+    UserDetailUpdateDeleteView,
+    GroupListCreateDeleteView,
+    GroupDetailUpdateDeleteView,
+)
+
+from .roles import (
+    RoleManagePageView,
+    RoleListCreateDeleteView,
+    RoleDetailUpdateDeleteView,
+    FunctionListCreateDeleteView,
+    FunctionDetailUpdateDeleteView,
+)

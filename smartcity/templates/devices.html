@@ -199,13 +199,7 @@
                             {% endif %}
 
                             {% if perms.view_all_devices or 'EMERGENCY_BELL' in perms.allowed_device_types %}
-                            <option value="EMERGENCY_BELL">
-                                非常ベル
-                            </option>
-                            {% endif %}
-
-                            {% if perms.view_all_devices or 'PATROL' in perms.allowed_device_types %}
-                            <option value="PATROL">巡回</option>
+                            <option value="EMERGENCY_BELL">非常ベール</option>
                             {% endif %}
                         </select>
                     </div>

@@ -1,0 +1,267 @@
+{% extends 'base.html' %}
+{% load static %}
+
+
+{% block title %}ユーザー・グループ管理 - KCW-SMART-CITY{% endblock %}
+
+{% block extra_head %}
+<style>
+    body { overflow-y: auto; }
+    main { height: auto; min-height: calc(100vh - 56px); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="fw-bold text-dark mb-0">
+            <i class="bi bi-people text-primary me-2"></i>ユーザー・グループ管理
+        </h4>
+    </div>
+
+    <!--タブ-->
+    <ul class="nav nav-tabs mb-3" id="userOrgTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active fw-bold" id="tab-users" data-bs-toggle="tab" data-bs-target="#pane-users" type="button">
+                ユーザー管理
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link fw-bold" id="tab-groups" data-bs-toggle="tab" data-bs-target="#pane-groups" type="button">
+                グループ管理
+            </button>
+        </li>
+    </ul>
+
+    <div class="tab-content">
+        <!--ユーザー管理タブ-->
+        <div class="tab-pane fade show active" id="pane-users">
+            <div class="d-flex justify-content-end gap-2 mb-3">
+                {% if perms.is_admin %}
+                <button type="button" class="btn btn-outline-danger btn-sm" onclick="bulkDeleteUsers()">
+                    <i class="bi bi-trash me-1"></i>選択削除
+                </button>
+                {% endif %}
+                {% if perms.is_admin %}
+                <button type="button" class="btn btn-primary btn-sm" onclick="openUserModal()">
+                    <i class="bi bi-person-plus me-1"></i>ユーザー登録
+                </button>
+                {% endif %}
+            </div>
+
+            <div class="card border-0 ">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light small text-secondary">
+                            <tr>
+                                <th style="width: 40px;"><input type="checkbox" onclick="toggleAllUserChecks(this)"></th>
+                                <th>氏名</th>
+                                <th>メールアドレス</th>
+                                <th>グループ</th>
+                                <th>役割 (Role)</th>
+                                <th>電話番号</th>
+                                <th class="text-center" style="width: 130px;">操作</th>
+                            </tr>
+                        </thead>
+                        <tbody class="small">
+                            {% for user in users %}
+                            <tr>
+                                <td><input type="checkbox" class="user-check" value="{{ user.seq }}"></td>
+                                <td class="fw-bold text-dark">{{ user.name }}</td>
+                                <td>{{ user.email }}</td>
+                                <td>
+                                    {% if user.group_seq %}
+                                    <span class="badge bg-primary">{{ user.group_seq.name }}</span>
+                                    {% else %}
+                                    <span class="text-muted">未設定</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if user.role_seq %}
+                                    <span class="badge bg-secondary">{{ user.role_seq.name }}</span>
+                                    {% else %}
+                                    <span class="text-muted">未設定</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-muted">{{ user.phone|default:"-" }}</td>
+                                <td class="text-center">
+                                    {% if perms.is_admin %}
+                                    <button type="button" class="btn btn-outline-primary btn-sm" data-seq="{{ user.seq }}" onclick="openUserModal(this.dataset.seq)">修正</button>
+                                    {% endif %}
+                                    {% if perms.is_admin %}
+                                    <button type="button" class="btn btn-outline-danger btn-sm" data-seq="{{ user.seq }}" onclick="deleteSingleUser(this.dataset.seq)">削除</button>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="7" class="text-center text-muted py-5">登録されたユーザーがいません。</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!--グループ管理タブ-->
+        <div class="tab-pane fade" id="pane-groups">
+            <div class="d-flex justify-content-end mb-3">
+                {% if perms.is_admin %}
+                <button type="button" class="btn btn-primary btn-sm" onclick="openGroupModal()">
+                    <i class="bi bi-building-add me-1"></i>グループ登録
+                </button>
+                {% endif %}
+            </div>
+
+            <div class="card border-0 ">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light small text-secondary">
+                            <tr>
+                                <th>グループ名</th>
+                                <th>代表電話</th>
+                                <th>住所</th>
+                                <th>事件番号採番ルール</th>
+                                <th>備考</th>
+                                <th class="text-center" style="width: 130px;">操作</th>
+                            </tr>
+                        </thead>
+                        <tbody class="small">
+                            {% for group in groups %}
+                            <tr>
+                                <td class="fw-bold text-dark">{{ group.name }}</td>
+                                <td>{{ group.phone|default:"-" }}</td>
+                                <td class="text-muted">{{ group.address|default:"-" }}</td>
+                                <td>
+                                    {% if group.event_condition.prefix %}
+                                    <code>{{ group.event_condition.prefix }}-YYYY-NNNN</code>
+                                    {% else %}
+                                    <span class="text-muted">未設定</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-muted">{{ group.remark|default:"-" }}</td>
+                                <td class="text-center">
+                                    {% if perms.is_admin %}
+                                    <button type="button" class="btn btn-outline-primary btn-sm" data-seq="{{ group.seq }}" onclick="openGroupModal(this.dataset.seq)">修正</button>
+                                    {% endif %}
+                                    {% if perms.is_admin %}
+                                    <button type="button" class="btn btn-outline-danger btn-sm" data-seq="{{ group.seq }}" onclick="deleteSingleGroup(this.dataset.seq)">削除</button>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="6" class="text-center text-muted py-5">登録されたグループがありません。</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ユーザー登録・修正モーダル -->
+<div class="modal fade" id="userModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header border-0 pb-0 pt-4 px-4">
+                <h5 class="modal-title fw-bold text-primary" id="userModalTitle">ユーザー登録</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body px-4 pt-3">
+                <input type="hidden" id="usrSeq">
+                <div class="mb-3">
+                    <label class="form-label small text-muted mb-0">メールアドレス *</label>
+                    <input type="email" class="form-control modal-underline-input" id="usrEmail" placeholder="police01@smartcity.jp" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small text-muted mb-0" id="usrPwLabel">パスワード *</label>
+                    <input type="password" class="form-control modal-underline-input" id="usrPassword" placeholder="パスワードを入力">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small text-muted mb-0">氏名 *</label>
+                    <input type="text" class="form-control modal-underline-input" id="usrName" placeholder="例: 佐藤 健太" required>
+                </div>
+                <div class="row g-2 mb-3">
+                    <div class="col-6">
+                        <label class="form-label small text-muted mb-0">グループ</label>
+                        <select class="form-select modal-underline-input" id="usrGroup">
+                            <option value="">-- 未設定 --</option>
+                            {% for group in groups %}
+                            <option value="{{ group.seq }}">{{ group.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label small text-muted mb-0">役割</label>
+                        <select class="form-select modal-underline-input" id="usrRole">
+                            <option value="">-- 未設定 --</option>
+                            {% for role in roles %}
+                            <option value="{{ role.seq }}">{{ role.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small text-muted mb-0">電話番号</label>
+                    <input type="text" class="form-control modal-underline-input" id="usrPhone" placeholder="090-1234-5678">
+                </div>
+                <div class="mb-2">
+                    <label class="form-label small text-muted mb-0">住所</label>
+                    <input type="text" class="form-control modal-underline-input" id="usrAddress">
+                </div>
+            </div>
+            <div class="modal-footer border-0 px-4 pb-4">
+                <button type="button" class="btn btn-primary px-4" onclick="saveUser()">提出</button>
+                <button type="button" class="btn btn-outline-secondary px-4" data-bs-dismiss="modal">キャンセル</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- グループ登録・修正モーダル -->
+<div class="modal fade" id="groupModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header border-0 pb-0 pt-4 px-4">
+                <h5 class="modal-title fw-bold text-primary" id="groupModalTitle">グループ登録</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body px-4 pt-3">
+                <input type="hidden" id="grpSeq">
+                <div class="mb-3">
+                    <label class="form-label small text-muted mb-0">グループ名 *</label>
+                    <input type="text" class="form-control modal-underline-input" id="grpName" placeholder="例: 中央警察署 / 消防署" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small text-muted mb-0">事件番号プレフィックス</label>
+                    <input type="text" class="form-control modal-underline-input" id="grpPrefix" placeholder="例: POL">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small text-muted mb-0">代表電話</label>
+                    <input type="text" class="form-control modal-underline-input" id="grpPhone" placeholder="03-1111-2222">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small text-muted mb-0">住所</label>
+                    <input type="text" class="form-control modal-underline-input" id="grpAddress">
+                </div>
+                <div class="mb-2">
+                    <label class="form-label small text-muted mb-0">備考</label>
+                    <input type="text" class="form-control modal-underline-input" id="grpRemark">
+                </div>
+            </div>
+            <div class="modal-footer border-0 px-4 pb-4">
+                <button type="button" class="btn btn-primary px-4" onclick="saveGroup()">提出</button>
+                <button type="button" class="btn btn-outline-secondary px-4" data-bs-dismiss="modal">キャンセル</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_script %}
+<script src="{% static 'users.js' %}"></script>
+{% endblock %}
