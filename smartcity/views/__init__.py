@@ -30,3 +30,9 @@ from .roles import (
 )
 
 from .settings import SettingManagePageView, SettingUpdateView
+
+from .events import (
+    EventManagePageView,
+    EventListCreateDeleteView,
+    EventDetailUpdateDeleteView,
+)

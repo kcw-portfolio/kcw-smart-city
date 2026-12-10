@@ -52,10 +52,45 @@ function openEventModal() {
 
 
 // 事件登録
-function submitEventForm() {
+async function submitEventForm() {
     const eventForm = document.getElementById('eventCreateForm');
 
     if (!eventForm.reportValidity()) {
         return;
+    }
+
+    const files = document.getElementById('evImages').files;
+
+    if (files.length > 2) {
+        alert('現場イメージは最大2枚まで添付できます。');
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append('latitude', document.getElementById('evLat').value);
+    formData.append('longitude', document.getElementById('evLng').value);
+    formData.append('event_type', document.getElementById('evType').value);
+    formData.append('event_title', document.getElementById('evTitle').value.trim());
+    formData.append('event_content', document.getElementById('evContent').value.trim());
+
+    for (const file of files) {
+        formData.append('images', file);
+    }
+
+    try {
+        const response = await fetch('/api/event', {
+            method: 'POST',
+            headers: {'X-CSRFToken': getCsrfToken()},
+            body: formData
+        });
+        const result = await response.json();
+
+        if (result.status === 'success') {
+            location.reload();
+        } else {
+            alert(result.message);
+        }
+    } catch (error) {
+        alert('事件登録に失敗しました。');
     }
 }

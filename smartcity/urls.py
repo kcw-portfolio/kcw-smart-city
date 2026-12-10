@@ -36,4 +36,9 @@ urlpatterns = [
     # 環境設定
     path('settings/', views.SettingManagePageView.as_view(), name='setting_manage'),
     path('api/setting', views.SettingUpdateView.as_view(), name='api_setting'),
+    
+    # 事件管理
+    path('events/', views.EventManagePageView.as_view(), name='event_manage'),
+    path('api/event', views.EventListCreateDeleteView.as_view(), name='api_event_list'),
+    path('api/event/<int:seq>', views.EventDetailUpdateDeleteView.as_view(), name='api_event_detail'),
 ]

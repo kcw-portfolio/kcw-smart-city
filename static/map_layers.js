@@ -74,6 +74,11 @@ function drawEventMarkers() {
         popup.appendChild(detail);
         popup.appendChild(content);
 
+        const link = document.createElement('a');
+        link.href = '/events/?seq=' + event.seq;
+        link.textContent = '詳細';
+        popup.appendChild(link);
+
         const marker = L.circleMarker(
             [event.latitude, event.longitude],
             {

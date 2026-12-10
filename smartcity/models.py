@@ -128,22 +128,6 @@ class IncidentEventFile(BaseAuditModel):
     class Meta:
         db_table = 'incident_event_file'
 
-# OCR APIのレスポンス結果記録テーブル
-class IdDetectionResult(models.Model):
-    seq = models.AutoField(primary_key=True)
-    incident_event_file_seq = models.ForeignKey(IncidentEventFile, on_delete=models.SET_NULL, null=True, blank=True, db_column='incident_event_file_seq')
-    type = models.CharField(max_length=50, null=True, blank=True)
-    response = models.JSONField(null=True, blank=True)
-    result = models.CharField(max_length=20, null=True, blank=True)
-    created = models.DateTimeField(auto_now_add=True)
-    updated = models.DateTimeField(null=True, blank=True)
-    created_by = models.IntegerField(null=True, blank=True)
-    updated_by = models.IntegerField(null=True, blank=True)
-    remark = models.TextField(null=True, blank=True)
-
-    class Meta:
-        db_table = 'id_detection_result'
-
 # 事件管理テーブル（消防・身分証検知など統合）
 class IncidentEvent(BaseAuditModel):
     seq = models.AutoField(primary_key=True)
@@ -154,7 +138,6 @@ class IncidentEvent(BaseAuditModel):
     latitude = models.FloatField(null=True, blank=True)
     longitude = models.FloatField(null=True, blank=True)
     status = models.CharField(max_length=20, default='RECEIVED')
-    id_detection_result_seq = models.ForeignKey(IdDetectionResult, on_delete=models.SET_NULL, null=True, blank=True, db_column='id_detection_result_seq')
     files = models.ManyToManyField(IncidentEventFile, through='IncidentEventFileMap', related_name='incident_events')
 
     class Meta:

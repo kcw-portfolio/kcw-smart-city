@@ -164,7 +164,7 @@
                         <select class="form-select" id="evType">
                             <option value="PATROL">職務質問・不審者</option>
                             <option value="FIRE">火災・救急通報</option>
-                            <option value="TRAFFIC">交通・施設異常</option>
+                            <option value="TRAFFIC">交通・機器異常</option>
                         </select>
                     </div>
 
@@ -186,18 +186,11 @@
                                   required></textarea>
                     </div>
 
-                    {% if perms.can_use_ocr %}
                     <div class="mb-3">
-                        <label for="evIdCardFile" class="form-label">
-                            身分証OCRスキャン（任意）
-                        </label>
-
-                        <input type="file"
-                               class="form-control"
-                               id="evIdCardFile"
-                               accept="image/*">
+                        <label for="evImages" class="form-label">現場イメージ（最大2枚）</label>
+                        <input type="file" class="form-control" id="evImages"
+                               accept="image/jpeg,image/png,image/gif,image/webp" multiple>
                     </div>
-                    {% endif %}
 
                 </form>
             </div>

@@ -85,7 +85,7 @@
 
                 {% if perms.event.R %}
                 <li class="nav-item">
-                    <a class="nav-link" href="#events">
+                    <a class="nav-link" href="{% url 'smartcity:event_manage' %}">
                         <i class="bi bi-exclamation-triangle"></i> イベント
                     </a>
                 </li>
