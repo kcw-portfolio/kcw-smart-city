@@ -8,7 +8,7 @@ function drawDeviceMarkers() {
         const popup = document.createElement('div');
 
         const title = document.createElement('strong');
-        title.textContent = '[機器] ' + device.name;
+        title.textContent = '[施設] ' + device.name;
 
         const detail = document.createElement('small');
         detail.textContent = '種別: ' + device.device_type
@@ -17,6 +17,32 @@ function drawDeviceMarkers() {
         popup.appendChild(title);
         popup.appendChild(document.createElement('br'));
         popup.appendChild(detail);
+
+        if (/^https?:\/\//i.test(device.url || '')) {
+            const videoSection = document.createElement('div');
+            videoSection.className = 'mt-2 pt-2 border-top';
+
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'btn btn-primary btn-sm w-100';
+            button.dataset.url = device.url;
+            button.textContent = '映像表示';
+            button.addEventListener('click', function () {
+                togglePopupVideo(button);
+            });
+
+            const box = document.createElement('div');
+            box.className = 'video-box mt-2 d-none';
+
+            const iframe = document.createElement('iframe');
+            iframe.style.cssText = 'width: 100%; height: 145px; border: 0; display: block;';
+            iframe.title = '映像';
+            iframe.allowFullscreen = true;
+            box.appendChild(iframe);
+            videoSection.appendChild(button);
+            videoSection.appendChild(box);
+            popup.appendChild(videoSection);
+        }
 
         const marker = L.circleMarker(
             [device.latitude, device.longitude],
@@ -29,10 +55,17 @@ function drawDeviceMarkers() {
             }
         );
 
-        marker.bindPopup(popup);
+        marker.bindPopup(popup, { maxWidth: 300 });
+        marker.on('popupclose', function () {
+            const box = popup.querySelector('.video-box');
+            if (box && !box.classList.contains('d-none')) {
+                togglePopupVideo(box.previousElementSibling);
+            }
+        });
         deviceLayerGroup.addLayer(marker);
 
         deviceMarkers.push({
+            seq: device.seq,
             name: device.name,
             marker: marker
         });
@@ -126,3 +159,19 @@ function toggleLayer(type) {
 
 drawDeviceMarkers();
 drawEventMarkers();
+
+// 映像表示
+function togglePopupVideo(btn) {
+    const box = btn.nextElementSibling;
+    const iframe = box.querySelector('iframe');
+
+    if (box.classList.contains('d-none')) {
+        iframe.src = btn.dataset.url;
+        box.classList.remove('d-none');
+        btn.textContent = '映像を閉じる';
+    } else {
+        iframe.removeAttribute('src');
+        box.classList.add('d-none');
+        btn.textContent = '映像表示';
+    }
+}

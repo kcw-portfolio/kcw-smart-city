@@ -43,6 +43,31 @@
         z-index: 1000;
     }
 
+    /* 最新アラート */
+    .alert-mini-item {
+        padding: 6px 4px;
+        border-bottom: 1px solid #dee2e6;
+        font-size: 13px;
+    }
+
+    .alert-mini-item .alert-urgency {
+        font-size: 11px;
+    }
+
+    .alert-mini-item .alert-critical {
+        color: #b94a48;
+    }
+
+    .alert-mini-item .alert-warning {
+        color: #b36b00;
+    }
+
+    .alert-mini-item .alert-created {
+        color: #6c757d;
+        font-size: 11px;
+        margin-top: 2px;
+    }
+
     /* 事件登録ボタン */
     .floating-event-btn {
         position: absolute;
@@ -107,15 +132,16 @@
     {% if perms.alert.R %}
     <div class="bg-white border p-2" style="position:absolute;top:75px;left:20px;width:250px;z-index:1000;">
         <div class="d-flex justify-content-between">
-            <a href="{% url 'smartcity:alert_manage' %}">最新アラート</a>
+            <a href="{% url 'smartcity:alert_manage' %}" class="text-decoration-none">最新アラート</a>
             <button class="btn btn-sm" onclick="toggleAlertPanelBody(this)"><i class="bi bi-chevron-up"></i></button>
         </div>
         <div id="recentAlertListBox" style="max-height:280px;overflow:auto;">
             {% for alert in recent_alerts %}
-            <div class="border-bottom small p-1">
-                <strong>{{ alert.type }}</strong> {{ alert.urgency }}
+            <div class="alert-mini-item">
+                <strong>{{ alert.type }}</strong>
+                <span class="alert-urgency {% if alert.urgency == 'CRITICAL' %}alert-critical{% elif alert.urgency == 'WARNING' %}alert-warning{% endif %}">{{ alert.urgency }}</span>
                 <div>{{ alert.message }}</div>
-                <div>{{ alert.created|date:"Y-m-d H:i:s" }}</div>
+                <div class="alert-created">{{ alert.created|date:"Y-m-d H:i:s" }}</div>
             </div>
             {% empty %}
             <div id="emptyAlertPlaceholder" class="small text-muted">アラートなし</div>

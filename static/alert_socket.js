@@ -17,9 +17,13 @@ if (CURRENT_PERMS.can_receive_alert) {
         const box = document.getElementById('realtimeAlertContainer');
         if (box) {
             const toastId = 'alert-toast-' + Date.now();
-            const hasCoordinates = (data.latitude != null && data.longitude != null);
+            const latitude = Number(data.latitude);
+            const longitude = Number(data.longitude);
+            const hasCoordinates = (data.latitude != null && data.longitude != null
+                && Number.isFinite(latitude) && Number.isFinite(longitude)
+                && Math.abs(latitude) <= 90 && Math.abs(longitude) <= 180);
             const clickAttribute = hasCoordinates
-                ? `style="cursor: pointer;" onclick="focusAlertLocation(${data.latitude}, ${data.longitude})"`
+                ? `style="cursor: pointer;" onclick="focusAlertLocation(${latitude}, ${longitude})"`
                 : '';
 
             box.insertAdjacentHTML('beforeend', `
