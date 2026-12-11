@@ -1,0 +1,29 @@
+import os
+
+from django.db import transaction
+from smartcity.models import User, OrganizationGroup, UserRole
+
+
+initial_password = os.environ.get('INITIAL_USER_PASSWORD')
+if not initial_password:
+    raise RuntimeError('INITIAL_USER_PASSWORD を環境変数に設定してください。')
+
+accounts = [
+    ('admin@test.com', '統合管理者', '市役所 管制センター', '統合管理者'),
+    ('police@test.com', '佐藤', '警察署 地域課', '警察管制官'),
+    ('fire@test.com', '鈴木', '消防署 防災課', '消防管制官'),
+]
+
+with transaction.atomic():
+    for email, name, grp_name, role_name in accounts:
+        if not User.objects.filter(email=email).exists():
+            user = User(
+                email=email,
+                name=name,
+                phone='090-0000-0000',
+                group_seq=OrganizationGroup.objects.get(name=grp_name, enabled=True),
+                role_seq=UserRole.objects.get(name=role_name, enabled=True),
+                enabled=True,
+            )
+            user.set_password(initial_password)
+            user.save()
