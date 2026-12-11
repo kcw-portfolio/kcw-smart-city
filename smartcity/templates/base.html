@@ -78,7 +78,7 @@
                 <li class="nav-item">
                     <a class="nav-link {% if request.resolver_match.url_name == 'device_manage' %}active{% endif %}"
                        href="{% url 'smartcity:device_manage' %}">
-                        <i class="bi bi-hdd-network"></i> 施設物
+                        <i class="bi bi-hdd-network"></i> 機器
                     </a>
                 </li>
                 {% endif %}
@@ -93,7 +93,7 @@
 
                 {% if perms.alert.R %}
                 <li class="nav-item">
-                    <a class="nav-link" href="#alerts">
+                    <a class="nav-link" href="{% url 'smartcity:alert_manage' %}">
                         <i class="bi bi-bell"></i> アラート
                     </a>
                 </li>

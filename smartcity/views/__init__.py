@@ -36,3 +36,10 @@ from .events import (
     EventListCreateDeleteView,
     EventDetailUpdateDeleteView,
 )
+
+from .alerts import (
+    AlertManagePageView,
+    AlertRuleListCreateDeleteView,
+    AlertRuleDetailUpdateDeleteView,
+    AlertBroadcastInternalView,
+)

@@ -295,7 +295,7 @@ class DeviceDetailUpdateDeleteView(DynamicPermissionMixin):
         if not device:
             return JsonResponse({
                 'status': 'error',
-                'message': '施設物が見つかりません。',
+                'message': '機器が見つかりません。',
             }, status=404)
 
         data = get_device_data(device)
@@ -322,7 +322,7 @@ class DeviceDetailUpdateDeleteView(DynamicPermissionMixin):
         if not device:
             return JsonResponse({
                 'status': 'error',
-                'message': '施設物が見つかりません。',
+                'message': '機器が見つかりません。',
             }, status=404)
 
         try:
@@ -410,6 +410,9 @@ class SensorCreateDeleteView(DynamicPermissionMixin):
             device_seq = body.get('device_seq')
             name = body.get('name', '').strip()
             value = body.get('value', {})
+            sensor_type = body.get('sensor_type', '')
+            if sensor_type not in ['TEMP', 'SMOKE', 'GAS', 'MOTION', 'EMERGENCY_BTN']:
+                raise ValueError('センサー種別が正しくありません。')
 
             if not name or len(name) > 100:
                 raise ValueError('センサー名を確認してください。')
@@ -448,6 +451,7 @@ class SensorCreateDeleteView(DynamicPermissionMixin):
                     name=name,
                     device_seq=device,
                     value=value,
+                    sensor_type=sensor_type,
                     created_by=self.current_user.seq
                 )
 

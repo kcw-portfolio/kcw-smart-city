@@ -59,6 +59,10 @@ async function openFuncModal(seq = null) {
     // チェックボックス初期化
     document.getElementById('chkViewAll').checked = false;
     document.getElementById('chkOcr').checked = false;
+    document.getElementById('chkAlertAll').checked = false;
+    for (const checkbox of document.querySelectorAll('.alert-dev-chk, .alert-sensor-chk')) {
+        checkbox.checked = false;
+    }
     for (const checkbox of document.querySelectorAll('.dev-type-chk, .perm-chk')) {
         checkbox.checked = false;
     }
@@ -74,6 +78,13 @@ async function openFuncModal(seq = null) {
             document.getElementById('chkViewAll').checked = !!cond.view_all_devices;
             document.getElementById('chkOcr').checked = !!cond.ocr;
 
+            document.getElementById('chkAlertAll').checked = !!cond.receive_all_alerts;
+            for (const checkbox of document.querySelectorAll('.alert-dev-chk')) {
+                checkbox.checked = (cond.alert_device_types || []).includes(checkbox.value);
+            }
+            for (const checkbox of document.querySelectorAll('.alert-sensor-chk')) {
+                checkbox.checked = (cond.alert_sensor_types || []).includes(checkbox.value);
+            }
             const allowedTypes = cond.allowed_device_types || [];
             for (const checkbox of document.querySelectorAll('.dev-type-chk')) {
                 checkbox.checked = allowedTypes.includes(checkbox.value);
@@ -101,6 +112,14 @@ async function saveFunc() {
     for (const checkbox of document.querySelectorAll('.dev-type-chk:checked')) {
         allowedTypes.push(checkbox.value);
     }
+    const alertDeviceTypes = [];
+    const alertSensorTypes = [];
+    for (const checkbox of document.querySelectorAll('.alert-dev-chk:checked')) {
+        alertDeviceTypes.push(checkbox.value);
+    }
+    for (const checkbox of document.querySelectorAll('.alert-sensor-chk:checked')) {
+        alertSensorTypes.push(checkbox.value);
+    }
     const permissions = { device: [], event: [], alert: [], user: [], setting: [] };
 
     for (const checkbox of document.querySelectorAll('.perm-chk:checked')) {
@@ -114,6 +133,9 @@ async function saveFunc() {
             view_all_devices: document.getElementById('chkViewAll').checked,
             allowed_device_types: allowedTypes,
             ocr: document.getElementById('chkOcr').checked,
+            receive_all_alerts: document.getElementById('chkAlertAll').checked,
+            alert_device_types: alertDeviceTypes,
+            alert_sensor_types: alertSensorTypes,
             permissions: permissions,
         }
     };

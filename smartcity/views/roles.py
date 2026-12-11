@@ -37,7 +37,18 @@ def check_condition(condition):
         if device_type not in ['CCTV', 'SENSOR', 'EMERGENCY_BELL']:
             raise ValueError('allowed_device_types')
 
+    for key, choices in [
+        ('alert_device_types', ['CCTV', 'SENSOR', 'EMERGENCY_BELL']),
+        ('alert_sensor_types', ['TEMP', 'SMOKE', 'GAS', 'MOTION', 'EMERGENCY_BTN']),
+    ]:
+        types = condition.get(key, [])
+        if not isinstance(types, list) or any(item not in choices for item in types):
+            raise ValueError(key)
+
     return {
+        'receive_all_alerts': condition.get('receive_all_alerts') is True,
+        'alert_device_types': condition.get('alert_device_types', []),
+        'alert_sensor_types': condition.get('alert_sensor_types', []),
         'permissions': result,
         'allowed_device_types': allowed_types,
         'view_all_devices': condition.get('view_all_devices') is True,
@@ -60,6 +71,7 @@ class RoleManagePageView(AdminUserMixin):
             'roles': roles,
             'functions': functions,
             'device_types': device_types,
+            'sensor_types': ['TEMP', 'SMOKE', 'GAS', 'MOTION', 'EMERGENCY_BTN'],
         })
 
 

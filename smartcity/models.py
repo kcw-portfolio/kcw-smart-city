@@ -97,6 +97,7 @@ class MqttDevice(BaseAuditModel):
 
 # 機器構成センサー管理テーブル（MQTT対象）
 class DeviceSensor(BaseAuditModel):
+    sensor_type = models.CharField(max_length=50, null=True, blank=True)
     seq = models.AutoField(primary_key=True)
     name = models.CharField(max_length=100)
     device_seq = models.ForeignKey(MqttDevice, on_delete=models.CASCADE, related_name='sensors', db_column='device_seq')
@@ -117,7 +118,7 @@ class EventAlert(BaseAuditModel):
     class Meta:
         db_table = 'event_alert'
 
-# 身分証OCRリクエスト画像・添付ファイル管理テーブル
+# 添付ファイル管理テーブル
 class IncidentEventFile(BaseAuditModel):
     seq = models.AutoField(primary_key=True)
     saved_name = models.CharField(max_length=255)

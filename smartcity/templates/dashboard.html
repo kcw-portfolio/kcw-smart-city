@@ -64,7 +64,7 @@
         <input type="text"
                id="mapSearchInput"
                class="form-control"
-               placeholder="施設名・事件名を入力 (Enterで検索)">
+               placeholder="機器名・事件名を入力 (Enterで検索)">
     </div>
 
     <!-- 管制レイヤー設定 -->
@@ -103,6 +103,27 @@
         </div>
         {% endif %}
     </div>
+
+    {% if perms.alert.R %}
+    <div class="bg-white border p-2" style="position:absolute;top:75px;left:20px;width:250px;z-index:1000;">
+        <div class="d-flex justify-content-between">
+            <a href="{% url 'smartcity:alert_manage' %}">最新アラート</a>
+            <button class="btn btn-sm" onclick="toggleAlertPanelBody(this)"><i class="bi bi-chevron-up"></i></button>
+        </div>
+        <div id="recentAlertListBox" style="max-height:280px;overflow:auto;">
+            {% for alert in recent_alerts %}
+            <div class="border-bottom small p-1">
+                <strong>{{ alert.type }}</strong> {{ alert.urgency }}
+                <div>{{ alert.message }}</div>
+                <div>{{ alert.created|date:"Y-m-d H:i:s" }}</div>
+            </div>
+            {% empty %}
+            <div id="emptyAlertPlaceholder" class="small text-muted">アラートなし</div>
+            {% endfor %}
+        </div>
+    </div>
+    <div id="realtimeAlertContainer" style="position:absolute;bottom:20px;left:20px;width:300px;z-index:1000;max-height:40%;overflow:auto;"></div>
+    {% endif %}
 
     <!-- 事件登録ボタン -->
     {% if perms.event.C %}
@@ -229,5 +250,7 @@
 <script src="{% static 'map_layers.js' %}"></script>
 <script src="{% static 'map_search.js' %}"></script>
 <script src="{% static 'event_form.js' %}"></script>
+<script src="{% static 'alert_panel.js' %}"></script>
+<script src="{% static 'alert_socket.js' %}"></script>
 
 {% endblock %}

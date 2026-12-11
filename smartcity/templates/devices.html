@@ -1,5 +1,6 @@
 {% extends 'base.html' %}
 {% load static %}
+{% load smartcity_tags %}
 
 {% block title %}機器管理{% endblock %}
 
@@ -81,7 +82,7 @@
                         {% for sensor in item.sensors %}
                         <div class="d-flex align-items-center gap-2 mb-1">
                             <span class="small">
-                                {{ sensor.name }}
+                                {{ sensor.name }} ({{ sensor.sensor_type|jp_label }})
                             </span>
 
                             {% if perms.device.D %}
@@ -318,6 +319,14 @@
                        id="sensorName"
                        class="form-control"
                        maxlength="100">
+                <label for="sensorType" class="form-label mt-3">センサー種別</label>
+                <select id="sensorType" class="form-select">
+                    <option value="TEMP">温度</option>
+                    <option value="SMOKE">煙・火災</option>
+                    <option value="GAS">ガス</option>
+                    <option value="MOTION">侵入検知</option>
+                    <option value="EMERGENCY_BTN">非常ボタン検知</option>
+                </select>
             </div>
 
             <div class="modal-footer">

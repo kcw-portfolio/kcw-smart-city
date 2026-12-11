@@ -178,7 +178,7 @@ async function bulkDeleteDevices() {
         }
 
     } catch (error) {
-        alert('施設物の削除に失敗しました。');
+        alert('機器の削除に失敗しました。');
     }
 }
 

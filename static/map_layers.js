@@ -8,7 +8,7 @@ function drawDeviceMarkers() {
         const popup = document.createElement('div');
 
         const title = document.createElement('strong');
-        title.textContent = '[施設] ' + device.name;
+        title.textContent = '[機器] ' + device.name;
 
         const detail = document.createElement('small');
         detail.textContent = '種別: ' + device.device_type

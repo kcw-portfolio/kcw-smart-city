@@ -41,4 +41,10 @@ urlpatterns = [
     path('events/', views.EventManagePageView.as_view(), name='event_manage'),
     path('api/event', views.EventListCreateDeleteView.as_view(), name='api_event_list'),
     path('api/event/<int:seq>', views.EventDetailUpdateDeleteView.as_view(), name='api_event_detail'),
+    
+    # アラート管理
+    path('alerts/', views.AlertManagePageView.as_view(), name='alert_manage'),
+    path('api/alert', views.AlertRuleListCreateDeleteView.as_view(), name='api_alert_list'),
+    path('api/alert/<int:seq>', views.AlertRuleDetailUpdateDeleteView.as_view(), name='api_alert_detail'),
+    path('api/alert/broadcast', views.AlertBroadcastInternalView.as_view(), name='api_alert_broadcast'),
 ]

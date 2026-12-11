@@ -4,3 +4,5 @@ python-dotenv>=1.0.0
 requests>=2.31.0
 paho-mqtt>=2.1.0
 Pillow>=11.0.0
+channels>=4.2
+daphne>=4.1

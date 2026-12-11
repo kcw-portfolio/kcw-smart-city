@@ -1,5 +1,6 @@
 {% extends 'base.html' %}
 {% load static %}
+{% load smartcity_tags %}
 
 
 
@@ -104,6 +105,7 @@
                             <tr>
                                 <th>権限名</th>
                                 <th>表示可能機器</th>
+                                <th>アラート受信対象</th>
                                 <th>メニュー別権限</th>
                                 <th class="text-center" style="width: 130px;">操作</th>
                             </tr>
@@ -121,6 +123,14 @@
                                         {% endfor %}
                                     {% else %}
                                     <span class="badge bg-light text-secondary border">なし</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if role_function.condition.receive_all_alerts %}
+                                    全アラート受信
+                                    {% else %}
+                                    {{ role_function.condition.alert_device_types|jp_label|join:", " }}
+                                    {{ role_function.condition.alert_sensor_types|jp_label|join:", " }}
                                     {% endif %}
                                 </td>
                                 <td>
@@ -153,7 +163,7 @@
                             </tr>
                             {% empty %}
                             <tr>
-                                <td colspan="4" class="text-center text-muted py-5">登録された権限がありません。</td>
+                                <td colspan="5" class="text-center text-muted py-5">登録された権限がありません。</td>
                             </tr>
                             {% endfor %}
                         </tbody>
@@ -236,6 +246,39 @@
                         </div>
                         {% empty %}
                         <span class="text-muted small">※ 登録された機器種別がありません</span>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!--アラート受信対象-->
+                <div class="mb-3 p-3 bg-light rounded border">
+                    <div class="small fw-bold text-dark mb-2">リアルタイムアラート受信対象</div>
+                    <div class="mb-2">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="chkAlertAll">
+                            <label class="form-check-label small fw-semibold text-danger" for="chkAlertAll">全アラート受信（全機器・全センサー）</label>
+                        </div>
+                    </div>
+                    <div class="small text-secondary mb-1">▼ 機器種別で指定</div>
+                    <div class="d-flex flex-wrap gap-3 mb-2">
+                        {% for device_type in device_types %}
+                        <div class="form-check">
+                            <input class="form-check-input alert-dev-chk" type="checkbox" value="{{ device_type }}" id="chkAlertDev_{{ forloop.counter }}">
+                            <label class="form-check-label small" for="chkAlertDev_{{ forloop.counter }}">{{ device_type }}</label>
+                        </div>
+                        {% empty %}
+                        <span class="text-muted small">登録済み機器種別なし</span>
+                        {% endfor %}
+                    </div>
+                    <div class="small text-secondary mb-1">▼ センサー種別で指定</div>
+                    <div class="d-flex flex-wrap gap-3">
+                        {% for sensor_type in sensor_types %}
+                        <div class="form-check">
+                            <input class="form-check-input alert-sensor-chk" type="checkbox" value="{{ sensor_type }}" id="chkAlertSen_{{ forloop.counter }}">
+                            <label class="form-check-label small" for="chkAlertSen_{{ forloop.counter }}">{{ sensor_type|jp_label }}</label>
+                        </div>
+                        {% empty %}
+                        <span class="text-muted small">登録済みセンサー種別なし</span>
                         {% endfor %}
                     </div>
                 </div>

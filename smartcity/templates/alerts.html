@@ -1,0 +1,321 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% load smartcity_tags %}
+
+{% block title %}アラート管理 - KCW-SMART-CITY{% endblock %}
+
+{% block extra_head %}
+<style>
+    body { overflow-y: auto; }
+    main { height: auto; min-height: calc(100vh - 56px); padding: 24px 32px; }
+    .table-card {
+        background-color: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 5px;
+        box-shadow: none;
+    }
+    .readonly-underline-text {
+        border-bottom: 1px solid #cbd5e1;
+        padding: 6px 0;
+        font-size: 14px;
+        color: #1e293b;
+        min-height: 33px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid" style="max-width: 1400px;">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="fw-bold text-dark mb-0">
+            <i class="bi bi-bell text-primary me-2"></i>アラート管理
+        </h4>
+        <div class="d-flex gap-2">
+            {% if perms.alert.D %}
+            <button type="button" class="btn btn-outline-danger btn-sm px-3" onclick="deleteSelectedRules()">
+                <i class="bi bi-trash me-1"></i>選択削除
+            </button>
+            {% endif %}
+            {% if perms.alert.C %}
+            <button type="button" class="btn btn-primary btn-sm px-3" onclick="openCreateRuleModal()">
+                <i class="bi bi-plus-lg me-1"></i>アラートルール登録
+            </button>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- タブ -->
+    <ul class="nav nav-tabs mb-3" role="tablist">
+        <li class="nav-item">
+            <button class="nav-link active fw-semibold" data-bs-toggle="tab" data-bs-target="#tabRules" type="button">
+                ルール設定
+            </button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link fw-semibold" data-bs-toggle="tab" data-bs-target="#tabLogs" type="button">
+                アラート警報履歴 ({{ alert_logs|length }})
+            </button>
+        </li>
+    </ul>
+
+    <div class="tab-content">
+        <!--ルール照会-->
+        <div class="tab-pane fade show active" id="tabRules">
+            <div class="table-card p-3">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light small text-secondary">
+                            <tr>
+                                {% if perms.alert.D %}
+                                <th style="width: 40px;">
+                                    <input type="checkbox" class="form-check-input" onclick="toggleAllRules(this)">
+                                </th>
+                                {% endif %}
+                                <th>対象機器 / センサー</th>
+                                <th>アラート種別</th>
+                                <th>緊急度</th>
+                                <th>警報条件</th>
+                                <th>通知メッセージ</th>
+                                <th style="width: 130px;">操作</th>
+                            </tr>
+                        </thead>
+                        <tbody class="small">
+                            {% for alert_rule in alerts %}
+                            <tr style="cursor: pointer;" data-seq="{{ alert_rule.seq }}" onclick="openDetailRuleModal(this.dataset.seq)">
+                                {% if perms.alert.D %}
+                                <td onclick="event.stopPropagation();">
+                                    <input type="checkbox" class="form-check-input rule-checkbox" value="{{ alert_rule.seq }}">
+                                </td>
+                                {% endif %}
+                                <td class="fw-medium">
+                                    {{ alert_rule.condition.device_name|default:"全機器" }} / {{ alert_rule.condition.sensor_name|default:"全センサー" }}
+                                </td>
+                                <td class="fw-semibold text-primary">{{ alert_rule.type }}</td>
+                                <td>
+                                    {% if alert_rule.urgency == 'CRITICAL' %}
+                                        <span class="badge bg-danger">緊急</span>
+                                    {% else %}
+                                        <span class="badge bg-warning text-dark">警告</span>
+                                    {% endif %}
+                                </td>
+                                <td><code>{{ alert_rule.condition.field }} {{ alert_rule.condition.op }} {{ alert_rule.condition.value }}</code></td>
+                                <td class="text-muted">{{ alert_rule.message|default:"-" }}</td>
+                                <td onclick="event.stopPropagation();">
+                                    <button type="button" class="btn btn-outline-primary btn-sm py-0 px-2" data-seq="{{ alert_rule.seq }}" onclick="openDetailRuleModal(this.dataset.seq)">詳細</button>
+                                    {% if perms.alert.D %}
+                                    <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2 ms-1" data-seq="{{ alert_rule.seq }}" onclick="deleteSingleRule(this.dataset.seq)">削除</button>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="7" class="text-muted py-5">登録されているルールはありません。</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!--アラート警報履歴 -->
+        <div class="tab-pane fade" id="tabLogs">
+            <div class="table-card p-3">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light small text-secondary">
+                            <tr>
+                                <th style="width: 170px;">警報日時</th>
+                                <th>種別</th>
+                                <th style="width: 120px;">緊急度</th>
+                                <th>メッセージ</th>
+                            </tr>
+                        </thead>
+                        <tbody class="small">
+                            {% for alert_log in alert_logs %}
+                            <tr>
+                                <td class="text-muted">{{ alert_log.created|date:"Y-m-d H:i:s" }}</td>
+                                <td class="fw-semibold">{{ alert_log.type }}</td>
+                                <td>
+                                    {% if alert_log.urgency == 'CRITICAL' %}
+                                        <span class="badge bg-danger">緊急</span>
+                                    {% else %}
+                                        <span class="badge bg-warning text-dark">警告</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ alert_log.message|default:"-" }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="4" class="text-muted py-5">アラート警報履歴はありません。</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<select id="allSensorsSource" class="d-none">
+    {% for sensor in sensors %}
+    <option value="{{ sensor.seq }}"
+            data-name="{{ sensor.name }}"
+            data-sensor-type="{{ sensor.sensor_type|default:'' }}"
+            data-device-seq="{{ sensor.device_seq.seq }}"
+            data-device-name="{{ sensor.device_seq.name }}"
+            data-device-code="{{ sensor.device_seq.device_code|default:'' }}"
+            data-device-type="{{ sensor.device_seq.device_type|default:'' }}"></option>
+    {% endfor %}
+</select>
+
+<!-- 新規ルール登録モーダル -->
+{% if perms.alert.C %}
+<div class="modal fade" id="createRuleModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header border-0 pb-0 pt-4 px-4">
+                <h5 class="modal-title fw-bold text-primary">アラートルール登録</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body px-4 pt-3">
+                <div class="mb-3">
+                    <label class="form-label small text-muted mb-0">機器名 *</label>
+                    <select class="form-select modal-underline-input" id="createDeviceSelect" onchange="onCreateDeviceChange()">
+                        {% for device in devices %}
+                        <option value="{{ device.seq }}">{{ device.name }}</option>
+                        {% empty %}
+                        <option value="">登録済み機器なし</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small text-muted mb-0">センサー名 *</label>
+                    <select class="form-select modal-underline-input" id="createSensorSelect" onchange="onCreateSensorChange()"></select>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-6">
+                        <label class="form-label small text-muted mb-0">アラート種別</label>
+                        <div class="readonly-underline-text fw-semibold text-primary" id="dispRuleType">-</div>
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label small text-muted mb-0">緊急度 *</label>
+                        <select class="form-select modal-underline-input" id="createRuleUrgency">
+                            <option value="CRITICAL">緊急</option>
+                            <option value="WARNING" selected>警告</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row g-2 mb-3">
+                    <div class="col-4">
+                        <label class="form-label small text-muted mb-0">項目</label>
+                        <div class="readonly-underline-text fw-semibold" id="dispCondField">-</div>
+                    </div>
+                    <div class="col-4">
+                        <label class="form-label small text-muted mb-0">比較演算子 *</label>
+                        <select class="form-select modal-underline-input" id="createCondOp">
+                            <option value=">">&gt; (超過)</option>
+                            <option value=">=">&gt;= (以上)</option>
+                            <option value="<">&lt; (未満)</option>
+                            <option value="<=">&lt;= (以下)</option>
+                            <option value="==">== (一致)</option>
+                        </select>
+                    </div>
+                    <div class="col-4">
+                        <label class="form-label small text-muted mb-0">値 *</label>
+                        <input type="number" step="any" class="form-control modal-underline-input" id="createCondValue" value="50" required>
+                    </div>
+                </div>
+
+                <div class="mb-2">
+                    <label class="form-label small text-muted mb-0">通知メッセージ (任意)</label>
+                    <input type="text" class="form-control modal-underline-input" id="createRuleMsg" placeholder="未入力時は自動メッセージを生成">
+                </div>
+            </div>
+            <div class="modal-footer border-0 px-4 pb-4">
+                <button type="button" class="btn btn-primary px-4" onclick="submitCreateRule()">提出</button>
+                <button type="button" class="btn btn-outline-secondary px-4" data-bs-dismiss="modal">キャンセル</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- ルール詳細・更新モーダル -->
+<div class="modal fade" id="detailRuleModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header border-0 pb-0 pt-4 px-4">
+                <h5 class="modal-title fw-bold text-dark">アラートルール詳細</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body px-4 pt-3">
+                <input type="hidden" id="detailRuleSeq">
+
+                <div class="mb-3">
+                    <label class="form-label small text-muted mb-0">機器名</label>
+                    <div class="readonly-underline-text fw-medium" id="detailDeviceName">-</div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small text-muted mb-0">センサー名</label>
+                    <div class="readonly-underline-text fw-medium" id="detailSensorName">-</div>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-6">
+                        <label class="form-label small text-muted mb-0">アラート種別</label>
+                        <div class="readonly-underline-text fw-semibold text-primary" id="detailDispType">-</div>
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label small text-muted mb-0">緊急度</label>
+                        <select class="form-select modal-underline-input" id="detailRuleUrgency" {% if not perms.alert.U %}disabled{% endif %}>
+                            <option value="CRITICAL">緊急</option>
+                            <option value="WARNING">警告</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row g-2 mb-3">
+                    <div class="col-4">
+                        <label class="form-label small text-muted mb-0">項目</label>
+                        <div class="readonly-underline-text fw-semibold" id="detailDispField">-</div>
+                    </div>
+                    <div class="col-4">
+                        <label class="form-label small text-muted mb-0">比較演算子</label>
+                        <select class="form-select modal-underline-input" id="detailCondOp" {% if not perms.alert.U %}disabled{% endif %}>
+                            <option value=">">&gt; (超過)</option>
+                            <option value=">=">&gt;= (以上)</option>
+                            <option value="<">&lt; (未満)</option>
+                            <option value="<=">&lt;= (以下)</option>
+                            <option value="==">== (一致)</option>
+                        </select>
+                    </div>
+                    <div class="col-4">
+                        <label class="form-label small text-muted mb-0">値</label>
+                        <input type="number" step="any" class="form-control modal-underline-input" id="detailCondValue" {% if not perms.alert.U %}readonly{% endif %}>
+                    </div>
+                </div>
+
+                <div class="mb-2">
+                    <label class="form-label small text-muted mb-0">通知メッセージ</label>
+                    <input type="text" class="form-control modal-underline-input" id="detailRuleMsg" {% if not perms.alert.U %}readonly{% endif %}>
+                </div>
+            </div>
+            <div class="modal-footer border-0 px-4 pb-4">
+                {% if perms.alert.U %}
+                <button type="button" class="btn btn-primary px-4" onclick="submitUpdateRule()">更新保存</button>
+                {% endif %}
+                <button type="button" class="btn btn-outline-secondary px-4" data-bs-dismiss="modal">閉じる</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_script %}
+<script src="{% static 'alerts.js' %}"></script>
+{% endblock %}

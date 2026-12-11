@@ -3,6 +3,7 @@ import json
 from django.shortcuts import render
 from ..models import MqttDevice, DeviceSensor, IncidentEvent, AlertLog, BasicSetting
 from ..permissions import DynamicPermissionMixin
+from .common import get_allowed_alert_sensor_seqs
 
 
 # ダッシュボード
@@ -133,14 +134,7 @@ class DashboardPageView(DynamicPermissionMixin):
         if not self.can_read('alert'):
             return recent_alerts
 
-        devices_list = self.get_accessible_devices()
-
-        sensor_list = DeviceSensor.objects.filter(
-            enabled=True,
-            device_seq__in=devices_list
-        )
-
-        sensor_seqs = sensor_list.values_list('seq', flat=True)
+        sensor_seqs = get_allowed_alert_sensor_seqs(self.function_condition, self.is_admin)
 
         recent_alerts = AlertLog.objects.filter(
             sensor_seq__in=sensor_seqs

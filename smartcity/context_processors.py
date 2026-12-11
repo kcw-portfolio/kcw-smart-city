@@ -28,7 +28,10 @@ def auth_permissions(request):
 
         return is_admin or (action in allowed_actions)
 
+    from .consumers import get_alert_group_names
+
     perms = {
+        'can_receive_alert': bool(get_alert_group_names(condition, is_admin)),
         'is_admin': is_admin,
         'view_all_devices': is_admin or bool(condition.get('view_all_devices', False)),
         'allowed_device_types': condition.get('allowed_device_types', []),

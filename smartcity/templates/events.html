@@ -70,12 +70,12 @@
                         {% endif %}
                         <td class="fw-semibold text-primary">{{ incident_event.event_number|default:"-" }}</td>
                         <td>
-                            {% if incident_event.event_type == 'PATROL' %}職務質問・不審者{% elif incident_event.event_type == 'FIRE' %}火災・救急通報{% elif incident_event.event_type == 'TRAFFIC' %}交通・施設異常{% else %}{{ incident_event.event_type }}{% endif %}
+                            {% if incident_event.event_type == 'PATROL' %}職務質問・不審者{% elif incident_event.event_type == 'FIRE' %}火災・救急通報{% elif incident_event.event_type == 'TRAFFIC' %}交通・機器異常{% else %}{{ incident_event.event_type }}{% endif %}
                         </td>
                         <td class="fw-medium text-dark">
                             {{ incident_event.event_title|default:"(件名なし)" }}
                             {% if incident_event.incidenteventfilemap_set.exists %}
-                            <i class="bi bi-image text-primary ms-1" title="添付画像あり"></i>
+                            <i class="bi bi-image text-primary ms-1" title="添付イメージあり"></i>
                             {% endif %}
                         </td>
                         <td class="text-center">
@@ -156,7 +156,7 @@
                     <textarea class="form-control modal-underline-input" id="createContent" rows="3" placeholder="詳細内容を入力" required></textarea>
                 </div>
                 <div class="mb-2">
-                    <label class="form-label small text-muted mb-1">現場画像添付 (最大2枚)</label>
+                    <label class="form-label small text-muted mb-1">現場イメージ添付 (最大2枚)</label>
                     <input type="file" class="form-control form-control-sm" id="createFiles" accept="image/jpeg,image/png,image/webp" multiple onchange="validateMaxTwoFiles(this)">
                 </div>
             </div>
@@ -230,13 +230,13 @@
                 <!-- イメージプリビュー -->
                 <div class="mt-3 p-3 bg-light rounded border">
                     <div class="small fw-bold text-secondary mb-2">
-                        <i class="bi bi-images me-1"></i>現場画像 (合計最大2枚まで)
+                        <i class="bi bi-images me-1"></i>現場イメージ (合計最大2枚まで)
                     </div>
                     <div id="detailFilesBox" class="d-flex flex-wrap gap-3 mb-2"></div>
                     {% if perms.event.U %}
                     <div class="mt-2">
                         <input type="file" class="form-control form-control-sm" id="detailNewFiles" accept="image/*" multiple onchange="validateDetailNewFiles(this)">
-                        <div class="form-text small">既存の画像を含めて最大2枚まで登録できます。</div>
+                        <div class="form-text small">既存のイメージを含めて最大2枚まで登録できます。</div>
                     </div>
                     {% endif %}
                 </div>
