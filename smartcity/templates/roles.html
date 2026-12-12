@@ -58,7 +58,7 @@
                         </thead>
                         <tbody class="small">
                             {% for role in roles %}
-                            <tr>
+                            <tr {% if perms.is_admin %}style="cursor: pointer;" data-seq="{{ role.seq }}" onclick="if (!event.target.closest('input, button, a, [onclick]:not(tr)')) openRoleModal(this.dataset.seq)"{% endif %}>
                                 <td class="fw-bold text-dark">{{ role.name }}</td>
                                 <td>
                                     {% if role.function_seq %}
@@ -112,14 +112,14 @@
                         </thead>
                         <tbody class="small">
                             {% for role_function in functions %}
-                            <tr>
+                            <tr {% if perms.is_admin %}style="cursor: pointer;" data-seq="{{ role_function.seq }}" onclick="if (!event.target.closest('input, button, a, [onclick]:not(tr)')) openFuncModal(this.dataset.seq)"{% endif %}>
                                 <td class="fw-bold text-dark text-nowrap">{{ role_function.name }}</td>
                                 <td class="text-nowrap">
                                     {% if role_function.condition.view_all_devices %}
                                     <span class="badge bg-success">全ての機器表示</span>
                                     {% elif role_function.condition.allowed_device_types %}
                                         {% for device_type in role_function.condition.allowed_device_types %}
-                                        <span class="badge bg-info text-dark me-1">{{ device_type }}</span>
+                                        <span class="badge bg-info text-dark me-1">{{ device_type|jp_label }}</span>
                                         {% endfor %}
                                     {% else %}
                                     <span class="badge bg-light text-secondary border">なし</span>
@@ -127,28 +127,28 @@
                                 </td>
                                 <td>
                                     {% if role_function.condition.receive_all_alerts %}
-                                    全アラート受信
+                                    <span class="badge bg-success">全アラート受信</span>
                                     {% else %}
-                                    {{ role_function.condition.alert_device_types|jp_label|join:", " }}
-                                    {{ role_function.condition.alert_sensor_types|jp_label|join:", " }}
+                                    <span class="badge bg-info text-dark me-1">{{ role_function.condition.alert_device_types|jp_label|join:", " }}</span>
+                                    <span class="badge bg-info text-dark me-1">{{ role_function.condition.alert_sensor_types|jp_label|join:", " }}</span>
                                     {% endif %}
                                 </td>
                                 <td>
                                     <div class="d-flex flex-wrap gap-1">
                                         {% if role_function.condition.permissions.device %}
-                                        <span class="badge bg-light text-dark border">機器: {{ role_function.condition.permissions.device|join:"·" }}</span>
+                                        <span class="badge bg-light text-dark border">機器: {{ role_function.condition.permissions.device|jp_label|join:"·" }}</span>
                                         {% endif %}
                                         {% if role_function.condition.permissions.event %}
-                                        <span class="badge bg-light text-dark border">イベント: {{ role_function.condition.permissions.event|join:"·" }}</span>
+                                        <span class="badge bg-light text-dark border">イベント: {{ role_function.condition.permissions.event|jp_label|join:"·" }}</span>
                                         {% endif %}
                                         {% if role_function.condition.permissions.alert %}
-                                        <span class="badge bg-light text-dark border">アラート: {{ role_function.condition.permissions.alert|join:"·" }}</span>
+                                        <span class="badge bg-light text-dark border">アラート: {{ role_function.condition.permissions.alert|jp_label|join:"·" }}</span>
                                         {% endif %}
                                         {% if role_function.condition.permissions.user %}
-                                        <span class="badge bg-light text-dark border">ユーザー・権限: {{ role_function.condition.permissions.user|join:"·" }}</span>
+                                        <span class="badge bg-light text-dark border">ユーザー・権限: {{ role_function.condition.permissions.user|jp_label|join:"·" }}</span>
                                         {% endif %}
                                         {% if role_function.condition.permissions.setting %}
-                                        <span class="badge bg-light text-dark border">環境設定: {{ role_function.condition.permissions.setting|join:"·" }}</span>
+                                        <span class="badge bg-light text-dark border">環境設定: {{ role_function.condition.permissions.setting|jp_label|join:"·" }}</span>
                                         {% endif %}
                                     </div>
                                 </td>
@@ -264,7 +264,7 @@
                         {% for device_type in device_types %}
                         <div class="form-check">
                             <input class="form-check-input alert-dev-chk" type="checkbox" value="{{ device_type }}" id="chkAlertDev_{{ forloop.counter }}">
-                            <label class="form-check-label small" for="chkAlertDev_{{ forloop.counter }}">{{ device_type }}</label>
+                            <label class="form-check-label small" for="chkAlertDev_{{ forloop.counter }}">{{ device_type|jp_label}}</label>
                         </div>
                         {% empty %}
                         <span class="text-muted small">登録済み機器種別なし</span>

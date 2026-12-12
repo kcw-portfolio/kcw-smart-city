@@ -83,7 +83,7 @@ class Command(BaseCommand):
                         condition=condition,
                     )
                     triggered_count += 1
-                    self.stdout.write(self.style.WARNING(f'[アラート発報] {message}'))
+                    self.stdout.write(self.style.WARNING(f'[アラート警報] {message}'))
 
                     payload = {'log_seq': alert_log.seq}
                     broadcast_url = f"http://{settings.SERVER_HOST}:{settings.SERVER_PORT}/api/alert/broadcast"

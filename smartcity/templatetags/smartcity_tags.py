@@ -21,6 +21,9 @@ LABEL_MAP = {
     'RECEIVED': '受付済',
     'IN_PROGRESS': '対応中',
     'CLOSED': '完了',
+    # アラート緊急度
+    'CRITICAL': '緊急',
+    'WARNING': '警告',
     # 権限
     'C': '登録',
     'R': '照会',

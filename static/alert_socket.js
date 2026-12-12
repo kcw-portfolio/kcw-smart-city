@@ -29,10 +29,9 @@ if (CURRENT_PERMS.can_receive_alert) {
             box.insertAdjacentHTML('beforeend', `
                 <div id="${toastId}" class="alert alert-danger shadow-lg border-danger mb-2" role="alert" ${clickAttribute}>
                     <div class="d-flex justify-content-between align-items-center fw-bold mb-1">
-                        <a href="${ALERT_MANAGE_URL}" class="text-danger text-decoration-none" onclick="event.stopPropagation();">
-                            <i class="bi bi-exclamation-triangle-fill me-1"></i>[${escapeHtml(data.urgency)}] ${escapeHtml(data.type)}
-                            <i class="bi bi-box-arrow-up-right ms-1" style="font-size: 11px;"></i>
-                        </a>
+                        <span>
+                            <i class="bi bi-exclamation-triangle-fill me-1"></i>${escapeHtml(data.type)} ${alertUrgencyBadge(data.urgency)}
+                        </span>
                         <button type="button" class="btn-close btn-sm" onclick="event.stopPropagation(); document.getElementById('${toastId}').remove();"></button>
                     </div>
                     <div class="small">${escapeHtml(data.message)}</div>

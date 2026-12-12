@@ -46,7 +46,7 @@ def check_coordinate(value, limit):
     value = float(value)
 
     if not -limit <= value <= limit:
-        raise ValueError('座標の値が正しくありません。')
+        raise ValueError('緯度・経度の値が正しくありません。')
 
     return value
 

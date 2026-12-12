@@ -256,3 +256,15 @@ async function deleteSensor(seq) {
         alert('センサーの削除に失敗しました。');
     }
 }
+
+// マーカーから機器修正画面を表示
+const targetSeq = new URLSearchParams(window.location.search).get('seq');
+if (targetSeq && /^[1-9][0-9]*$/.test(targetSeq) && CURRENT_PERMS.device.U) {
+    const buttons = document.querySelectorAll('button[onclick]');
+    for (const button of buttons) {
+        if (button.getAttribute('onclick').trim() === 'openDeviceModal(' + targetSeq + ')') {
+            openDeviceModal(targetSeq);
+            break;
+        }
+    }
+}

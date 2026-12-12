@@ -65,7 +65,7 @@
                         </thead>
                         <tbody class="small">
                             {% for user in users %}
-                            <tr>
+                            <tr {% if perms.is_admin %}style="cursor: pointer;" data-seq="{{ user.seq }}" onclick="if (!event.target.closest('input, button, a, [onclick]:not(tr)')) openUserModal(this.dataset.seq)"{% endif %}>
                                 <td><input type="checkbox" class="user-check" value="{{ user.seq }}"></td>
                                 <td class="fw-bold text-dark">{{ user.name }}</td>
                                 <td>{{ user.email }}</td>
@@ -129,7 +129,7 @@
                         </thead>
                         <tbody class="small">
                             {% for group in groups %}
-                            <tr>
+                            <tr {% if perms.is_admin %}style="cursor: pointer;" data-seq="{{ group.seq }}" onclick="if (!event.target.closest('input, button, a, [onclick]:not(tr)')) openGroupModal(this.dataset.seq)"{% endif %}>
                                 <td class="fw-bold text-dark">{{ group.name }}</td>
                                 <td>{{ group.phone|default:"-" }}</td>
                                 <td class="text-muted">{{ group.address|default:"-" }}</td>

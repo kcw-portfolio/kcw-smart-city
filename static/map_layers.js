@@ -7,8 +7,13 @@ function drawDeviceMarkers() {
     for (const device of devicesData) {
         const popup = document.createElement('div');
 
-        const title = document.createElement('strong');
-        title.textContent = '[施設] ' + device.name;
+        const title = document.createElement('a');
+        title.href = 'devices/?seq=' + encodeURIComponent(device.seq);
+        title.className = 'fw-bold text-decoration-none text-primary';
+        title.textContent = '[施設] ' + device.name + ' ';
+        const titleIcon = document.createElement('i');
+        titleIcon.className = 'bi bi-box-arrow-up-right';
+        title.appendChild(titleIcon);
 
         const detail = document.createElement('small');
         detail.textContent = '種別: ' + device.device_type
@@ -20,7 +25,7 @@ function drawDeviceMarkers() {
 
         if (/^https?:\/\//i.test(device.url || '')) {
             const videoSection = document.createElement('div');
-            videoSection.className = 'mt-2 pt-2 border-top';
+            videoSection.className = 'mt-2';
 
             const button = document.createElement('button');
             button.type = 'button';
@@ -90,9 +95,13 @@ function drawEventMarkers() {
             eventNumber = '-';
         }
 
-        const title = document.createElement('strong');
-        title.className = 'text-danger';
-        title.textContent = '[事件] ' + eventTitle;
+        const title = document.createElement('a');
+        title.href = 'events/?seq=' + encodeURIComponent(event.seq);
+        title.className = 'fw-bold text-decoration-none text-danger';
+        title.textContent = '[事件] ' + eventTitle + ' ';
+        const titleIcon = document.createElement('i');
+        titleIcon.className = 'bi bi-box-arrow-up-right';
+        title.appendChild(titleIcon);
 
         const detail = document.createElement('small');
         detail.textContent = '番号: ' + eventNumber
@@ -106,11 +115,6 @@ function drawEventMarkers() {
         popup.appendChild(document.createElement('br'));
         popup.appendChild(detail);
         popup.appendChild(content);
-
-        const link = document.createElement('a');
-        link.href = '/events/?seq=' + event.seq;
-        link.textContent = '詳細';
-        popup.appendChild(link);
 
         const marker = L.circleMarker(
             [event.latitude, event.longitude],

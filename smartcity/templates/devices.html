@@ -1,149 +1,102 @@
 {% extends 'base.html' %}
 {% load static %}
+
 {% load smartcity_tags %}
 
-{% block title %}機器管理{% endblock %}
+{% block title %}機器・センサー管理 - KCW-SMART-CITY{% endblock %}
+
+{% block extra_head %}
+<style>
+    main {
+        overflow-y: auto;
+        padding: 24px 32px;
+    }
+    .table-card {
+        background-color: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 5px;
+        box-shadow: none;
+    }
+</style>
+{% endblock %}
 
 {% block content %}
-
-<div class="container-fluid p-4">
-
+<div class="container-fluid" style="max-width: 1400px;">
     <div class="d-flex justify-content-between align-items-center mb-3">
-        <h5 class="mb-0">機器管理</h5>
-
-        <div>
-            {% if perms.device.C %}
-            <button type="button"
-                    class="btn btn-primary btn-sm"
-                    onclick="openDeviceModal()">
-                <i class="bi bi-plus-lg"></i> 機器登録
+        <h4 class="fw-bold text-dark mb-0">
+            <i class="bi bi-hdd-network text-primary me-2"></i>機器・センサー管理
+        </h4>
+        <div class="d-flex gap-2">
+            {% if perms.device.D %}
+            <button type="button" class="btn btn-outline-danger btn-sm px-3" onclick="bulkDeleteDevices()">
+                <i class="bi bi-trash me-1"></i>選択削除
             </button>
             {% endif %}
-
-            {% if perms.device.D %}
-            <button type="button"
-                    class="btn btn-danger btn-sm"
-                    onclick="bulkDeleteDevices()">
-                選択削除
+            {% if perms.device.C %}
+            <button type="button" class="btn btn-primary btn-sm px-3" onclick="openDeviceModal()">
+                <i class="bi bi-plus-lg me-1"></i>機器登録
             </button>
             {% endif %}
         </div>
     </div>
 
-    <!-- 機器一覧 -->
-    <div class="bg-white border rounded table-responsive">
-        <table class="table table-hover align-middle mb-0">
-            <thead class="table-light">
-                <tr>
-                    <th style="width: 40px;">
-                        {% if perms.device.D %}
-                        <input type="checkbox"
-                               class="form-check-input"
-                               onchange="toggleAllChecks(this)">
-                        {% endif %}
-                    </th>
-                    <th>機器名</th>
-                    <th>種別</th>
-                    <th>機器コード</th>
-                    <th>座標</th>
-                    <th>センサー</th>
-                    <th>操作</th>
-                </tr>
-            </thead>
-
-            <tbody>
-                {% for item in devices %}
-                <tr>
-                    <td>
-                        {% if perms.device.D %}
-                        <input type="checkbox"
-                               class="form-check-input device-check"
-                               value="{{ item.device.seq }}">
-                        {% endif %}
-                    </td>
-
-                    <td>{{ item.device.name }}</td>
-
-                    <td>
-                        {{ item.device.device_type|default:"-" }}
-                    </td>
-
-                    <td>
-                        {{ item.device.device_code|default:"-" }}
-                    </td>
-
-                    <td class="small">
-                        {{ item.device.latitude|floatformat:6 }}
-                        <br>
-                        {{ item.device.longitude|floatformat:6 }}
-                    </td>
-
-                    <td>
-                        {% for sensor in item.sensors %}
-                        <div class="d-flex align-items-center gap-2 mb-1">
-                            <span class="small">
-                                {{ sensor.name }} ({{ sensor.sensor_type|jp_label }})
+    <div class="table-card p-3">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light small text-secondary">
+                    <tr>
+                        <th style="width: 40px;">{% if perms.device.D %}<input type="checkbox" class="form-check-input" onchange="toggleAllChecks(this)">{% endif %}</th>
+                        <th>機器名</th>
+                        <th>種別</th>
+                        <th>MQTTコード</th>
+                        <th>緯度 / 経度</th>
+                        <th>接続センサー</th>
+                        <th class="text-center" style="width: 130px;">操作</th>
+                    </tr>
+                </thead>
+                <tbody class="small">
+                    {% for item in devices %}
+                    <tr {% if perms.device.U %}style="cursor: pointer;" data-seq="{{ item.device.seq }}" onclick="if (!event.target.closest('input, button, a, [onclick]:not(tr)')) openDeviceModal(this.dataset.seq)"{% endif %}>
+                        <td>{% if perms.device.D %}<input type="checkbox" class="form-check-input device-check" value="{{ item.device.seq }}">{% endif %}</td>
+                        <td class="fw-bold text-dark">{{ item.device.name }}</td>
+                        <td><span class="badge bg-info text-dark">{{ item.device.device_type|jp_label }}</span></td>
+                        <td><code>{{ item.device.device_code|default:"-" }}</code></td>
+                        <td class="text-muted">{{ item.device.latitude|floatformat:5 }}, {{ item.device.longitude|floatformat:5 }}</td>
+                        <td>
+                            {% for sensor in item.sensors %}
+                            <span class="badge bg-light text-dark border me-1">
+                                {{ sensor.name }}{% if sensor.sensor_type %} ({{ sensor.sensor_type|jp_label }}){% endif %}
+                                {% if perms.device.D %}
+                                <i class="bi bi-x text-danger ms-1" style="cursor:pointer;" data-seq="{{ sensor.seq }}" onclick="deleteSensor({{ sensor.seq }})"></i>
+                                {% endif %}
                             </span>
-
-                            {% if perms.device.D %}
-                            <button type="button"
-                                    class="btn btn-sm text-danger p-0"
-                                    onclick="deleteSensor({{ sensor.seq }})">
-                                <i class="bi bi-x-lg"></i>
+                            {% empty %}
+                            <span class="text-muted">なし</span>
+                            {% endfor %}
+                            {% if perms.device.C %}
+                            <button type="button" class="btn btn-link btn-sm p-0 ms-1 text-decoration-none" data-seq="{{ item.device.seq }}" data-name="{{ item.device.name }}" onclick="openSensorModal(this.dataset.seq, this.dataset.name)">
+                                +追加
                             </button>
                             {% endif %}
-                        </div>
-                        {% empty %}
-                        <span class="text-secondary small">
-                            未登録
-                        </span>
-                        {% endfor %}
-
-                        {% if perms.device.C %}
-                        <button type="button"
-                                class="btn btn-outline-secondary btn-sm mt-1"
-                                data-seq="{{ item.device.seq }}"
-                                data-name="{{ item.device.name }}"
-                                onclick="openSensorModal(
-                                    this.dataset.seq,
-                                    this.dataset.name
-                                )">
-                            <i class="bi bi-plus"></i> センサー
-                        </button>
-                        {% endif %}
-                    </td>
-
-                    <td>
-                        {% if perms.device.U %}
-                        <button type="button"
-                                class="btn btn-outline-primary btn-sm"
-                                onclick="openDeviceModal({{ item.device.seq }})">
-                            修正
-                        </button>
-                        {% endif %}
-
-                        {% if perms.device.D %}
-                        <button type="button"
-                                class="btn btn-outline-danger btn-sm"
-                                onclick="deleteSingleDevice({{ item.device.seq }})">
-                            削除
-                        </button>
-                        {% endif %}
-                    </td>
-                </tr>
-
-                {% empty %}
-                <tr>
-                    <td colspan="7"
-                        class="text-center text-secondary py-4">
-                        登録された機器がありません。
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+                        </td>
+                        <td class="text-center">
+                            {% if perms.device.U %}
+                            <button type="button" class="btn btn-outline-primary btn-sm py-0 px-2" data-seq="{{ item.device.seq }}" onclick="openDeviceModal({{ item.device.seq }})">修正</button>
+                            {% endif %}
+                            {% if perms.device.D %}
+                            <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2 ms-1" data-seq="{{ item.device.seq }}" onclick="deleteSingleDevice({{ item.device.seq }})">削除</button>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-5">登録された機器データがありません。</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
     </div>
-
 </div>
 
 <!-- 機器登録・修正 -->
@@ -196,11 +149,11 @@
                             {% endif %}
 
                             {% if perms.view_all_devices or 'SENSOR' in perms.allowed_device_types %}
-                            <option value="SENSOR">センサー</option>
+                            <option value="SENSOR">環境・火災</option>
                             {% endif %}
 
                             {% if perms.view_all_devices or 'EMERGENCY_BELL' in perms.allowed_device_types %}
-                            <option value="EMERGENCY_BELL">非常ベール</option>
+                            <option value="EMERGENCY_BELL">非常通報装置</option>
                             {% endif %}
                         </select>
                     </div>

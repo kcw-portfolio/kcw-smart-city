@@ -1,9 +1,26 @@
-const ALERT_MANAGE_URL = '/alerts/';
+const ALERT_MANAGE_URL = document.getElementById('alert-manage-link')?.getAttribute('href') || '';
 
 function escapeHtml(value) {
     const element = document.createElement('div');
     element.textContent = value == null ? '' : String(value);
     return element.innerHTML.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+// アラート緊急度表示
+function alertUrgencyBadge(urgency) {
+    const labels = document.getElementById('alert-label-data');
+    let label = urgency;
+    let badgeClass = 'bg-secondary';
+
+    if (urgency === 'CRITICAL') {
+        label = labels.dataset.critical;
+        badgeClass = 'bg-danger';
+    } else if (urgency === 'WARNING') {
+        label = labels.dataset.warning;
+        badgeClass = 'bg-warning text-dark';
+    }
+
+    return `<span class="badge ${badgeClass}">${escapeHtml(label)}</span>`;
 }
 
 // 警告の表示状態
@@ -22,17 +39,10 @@ function prependRecentAlertItem(data) {
     const emptyMsg = document.getElementById('emptyAlertPlaceholder');
     if (emptyMsg) emptyMsg.remove();
 
-    let urgencyClass = '';
-    if (data.urgency === 'CRITICAL') {
-        urgencyClass = 'alert-critical';
-    } else if (data.urgency === 'WARNING') {
-        urgencyClass = 'alert-warning';
-    }
-
     const newItemHtml = `
         <div class="alert-mini-item">
-            <strong>${escapeHtml(data.type)}</strong>
-            <span class="alert-urgency ${urgencyClass}">${escapeHtml(data.urgency)}</span>
+            <a href="${escapeHtml(ALERT_MANAGE_URL)}" class="fw-bold text-decoration-none">${escapeHtml(data.type)} <i class="bi bi-box-arrow-up-right ms-1" style="font-size: 11px;"></i></a>
+            ${alertUrgencyBadge(data.urgency)}
             <div>${escapeHtml(data.message)}</div>
             <div class="alert-created">${escapeHtml(data.created)}</div>
         </div>

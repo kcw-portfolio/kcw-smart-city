@@ -28,7 +28,7 @@ VALUES
 --機器
 INSERT INTO mqtt_device (name, latitude, longitude, device_code, device_type, url, remark, enabled, created, updated)
 VALUES
-    ('東京駅丸の内北口 CCTV-01', 35.682500, 139.766200, 'DEV_CCTV_01', 'CCTV', 'https://youtube.com', '北口監視カメラ', true, NOW(), NOW()),
+    ('東京駅丸の内北口 CCTV-01', 35.682500, 139.766200, 'DEV_CCTV_01', 'CCTV', 'https://www.youtube.com/embed/dfVK7ld38Ys?si=Gz7YhcMvMRRYnzCS', '北口監視カメラ', true, NOW(), NOW()),
     ('丸の内火災環境センサー', 35.683800, 139.766800, 'DEV_FIRE_01', 'SENSOR', NULL, '温度・煙センサー', true, NOW(), NOW()),
     ('東京駅非常通報装置-01', 35.680500, 139.769500, 'DEV_BELL_01', 'EMERGENCY_BELL', NULL, '北口非常通報装置', true, NOW(), NOW());
 
@@ -38,7 +38,7 @@ VALUES
     ((SELECT seq FROM mqtt_device WHERE device_code = 'DEV_FIRE_01' LIMIT 1), '1階温度センサー', 'TEMP', '{"temp": 24.5}'::jsonb, '通常室温20〜28度', true, NOW(), NOW()),
     ((SELECT seq FROM mqtt_device WHERE device_code = 'DEV_FIRE_01' LIMIT 1), '1階煙感知器', 'SMOKE', '{"smoke": 0}'::jsonb, '煙濃度検知', true, NOW(), NOW()),
     ((SELECT seq FROM mqtt_device WHERE device_code = 'DEV_CCTV_01' LIMIT 1), '北口侵入検知センサー', 'MOTION', '{"motion": 0}'::jsonb, '夜間立入検知', true, NOW(), NOW()),
-    ((SELECT seq FROM mqtt_device WHERE device_code = 'DEV_BELL_01' LIMIT 1), '非常通報押しボタン', 'EMERGENCY_BTN', '{"button": 0}'::jsonb, '押下時緊急通報発報', true, NOW(), NOW());
+    ((SELECT seq FROM mqtt_device WHERE device_code = 'DEV_BELL_01' LIMIT 1), '非常通報押しボタン', 'EMERGENCY_BTN', '{"button": 0}'::jsonb, '押下時緊急通報警報', true, NOW(), NOW());
 
 --アラートルール
 INSERT INTO event_alert (sensor_seq, type, urgency, message, condition, enabled, created, updated)
