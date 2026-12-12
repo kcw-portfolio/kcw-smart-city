@@ -99,16 +99,17 @@ USE_I18N = True
 
 USE_TZ = True
 
-
 # Static and Media files
-STATIC_URL = 'static/'
+_script_name = os.getenv('FORCE_SCRIPT_NAME', '').strip()
+FORCE_SCRIPT_NAME = _script_name if _script_name else None
 
+STATIC_URL = os.getenv('STATIC_URL', '/static/')
+STATIC_ROOT = BASE_DIR / 'staticfiles'
 STATICFILES_DIRS = [
     BASE_DIR / 'static',
 ]
 
-MEDIA_URL = '/media/'
-
+MEDIA_URL = os.getenv('MEDIA_URL', '/media/')
 MEDIA_ROOT = BASE_DIR / 'media'
 
 # Default primary key field type
