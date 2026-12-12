@@ -22,7 +22,7 @@ VALUES ('統合管理者', (SELECT seq FROM role_function WHERE name = 'ALL' LIM
 
 --機器
 INSERT INTO mqtt_device (name, latitude, longitude, device_code, device_type, url, remark, enabled, created, updated)
-VALUES ('東京駅丸の内北口 CCTV-01', 35.682500, 139.766200, 'DEV_CCTV_01', 'CCTV', 'https://youtube.com', '北口監視カメラ', true, NOW(), NOW()),
+VALUES ('東京駅丸の内北口 CCTV-01', 35.682500, 139.766200, 'DEV_CCTV_01', 'CCTV', '<iframe width="560" height="315" src="https://www.youtube.com/embed/5B4LmH4JbnY?si=srOBaV3O80PkaZpq', '北口監視カメラ', true, NOW(), NOW()),
 ('丸の内火災環境センサー', 35.683800, 139.766800, 'DEV_FIRE_01', 'SENSOR', NULL, '温度・煙センサー', true, NOW(), NOW()),
 ('東京駅非常通報装置-01', 35.680500, 139.769500, 'DEV_BELL_01', 'EMERGENCY_BELL', NULL, '北口非常通報装置', true, NOW(), NOW());
 
