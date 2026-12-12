@@ -1,5 +1,6 @@
 import json
 from .models import BasicSetting
+from django.conf import settings
 from .permissions import get_active_user_and_function
 
 
@@ -9,6 +10,7 @@ def auth_permissions(request):
 
     if not user:
         return {
+            'script_prefix': (settings.FORCE_SCRIPT_NAME or '').rstrip('/'),
             'current_user': {'is_authenticated': False},
             'perms': {},
             'perms_json': '{}',
@@ -67,4 +69,5 @@ def auth_permissions(request):
         },
         'perms': perms,
         'perms_json': json.dumps(perms, ensure_ascii=False),
+        'script_prefix': (settings.FORCE_SCRIPT_NAME or '').rstrip('/'),
     }

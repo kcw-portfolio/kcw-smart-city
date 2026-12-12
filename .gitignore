@@ -24,4 +24,7 @@ ENV/
 
 # Django media and static files
 /media/
-/staticfiles/
+/staticfiles/logs/
+
+logs/
+staticfiles/
